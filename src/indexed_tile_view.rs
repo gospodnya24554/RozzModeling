@@ -692,6 +692,9 @@ impl<'a> Session<'a> {
             trace_media: None,
             images: Vec::new(),
             light: self.route.light,
+            point_lights: Vec::new(),
+            glass: Vec::new(),
+            instances: Vec::new(),
             camera: visit.camera,
             objects,
         }
@@ -746,6 +749,9 @@ fn orbit_camera(base: Camera, light: crate::scene::Light, steps: i8) -> Result<C
         trace_media: None,
         images: Vec::new(),
         light,
+        point_lights: Vec::new(),
+        glass: Vec::new(),
+        instances: Vec::new(),
         camera,
         objects: Vec::new(),
     }

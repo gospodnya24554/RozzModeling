@@ -128,6 +128,9 @@ pub(crate) fn all_native(visit: usize, ids: impl IntoIterator<Item = usize>) -> 
         trace_media: None,
         camera: camera(visit),
         light: light(),
+        point_lights: vec![],
+        glass: vec![],
+        instances: vec![],
         objects: ids.into_iter().map(tile).collect(),
         images: vec![],
     }

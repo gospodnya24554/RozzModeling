@@ -196,6 +196,9 @@ pub(super) fn small() -> Scene {
             color: Vec3::ONE,
             intensity: 3.,
         },
+        point_lights: vec![],
+        glass: vec![],
+        instances: vec![],
         objects: vec![tile("control", -0.8, 0.6), tile("selected", 0.8, 0.25)],
     }
 }
