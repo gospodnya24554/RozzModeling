@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "camera": {
+    "eye": [0.16, 1.62, 0.72],
+    "target": [0.0, 1.60, 0.0],
+    "fov_y_deg": 30
+  },
+  "light": {
+    "direction": [-0.55, 0.72, 0.65],
+    "color": [1.0, 0.94, 0.87],
+    "intensity": 2.95
+  },
+  "objects": [
+    {
+      "id": "portrait_styled",
+      "position": [0.0, 0.0, 0.0],
+      "geometry": {
+        "kind": "human",
+        "height": 1.76,
+        "build": 0.08,
+        "shoulder_width": 0.14,
+        "age": 32.0,
+        "facial_form": {
+          "jaw_width": 0.0,
+          "cheek_depth": 0.0,
+          "identity": {
+            "body": "rangy",
+            "face": "oval",
+            "seed": 4821,
+            "leg_length": 0.15,
+            "hip_width": -0.1,
+            "eye_spacing": 0.15
+          },
+          "expression": "joy",
+          "eye_size": 0.72,
+          "eye_color": [0.14, 0.30, 0.44],
+          "hair_volume": 0.65,
+          "hair_length": 0.62,
+          "hair_color": [0.11, 0.055, 0.028],
+          "skin_detail": {
+            "seed": 991,
+            "density": 0.75,
+            "depth": 0.65
+          }
+        }
+      },
+      "material": {
+        "base_color": [0.56, 0.36, 0.25],
+        "roughness": 0.62,
+        "metallic": 0.0
+      }
+    }
+  ]
+}

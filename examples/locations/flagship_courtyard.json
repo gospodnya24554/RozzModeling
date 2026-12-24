@@ -1,0 +1,160 @@
+{
+  "width": 1280,
+  "height": 720,
+  "hdri": "${ROZZ_ASSETS_DIR}/hdri//kiara_1_dawn_2k.hdr",
+  "gi_cascade": true,
+  "camera": {
+    "eye": [0.36, 1.24, 2.72],
+    "target": [0.10, 0.98, -0.10],
+    "fov_y_deg": 40.0
+  },
+  "light": {
+    "direction": [-0.82, 0.28, -0.44],
+    "color": [0.56, 0.68, 1.0],
+    "intensity": 0.95
+  },
+  "point_lights": [
+    {
+      "position": [0.22, 1.24, 0.08],
+      "color": [1.0, 0.56, 0.20],
+      "intensity": 6.4,
+      "radius": 5.5,
+      "emissive_radius": 0.055
+    },
+    {
+      "position": [-1.25, 0.72, 0.92],
+      "color": [0.46, 0.68, 1.0],
+      "intensity": 1.8,
+      "radius": 5.0,
+      "emissive_radius": 0.0
+    }
+  ],
+  "blocks": [
+    {
+      "id": "plinth_bust",
+      "position": [0.78, 0.48, -0.20],
+      "geometry": {"kind": "box", "size": [0.34, 0.96, 0.34]},
+      "material": {"base_color": [0.20, 0.17, 0.15], "roughness": 0.80, "metallic": 0.0}
+    },
+    {
+      "id": "plinth_bust_cap",
+      "position": [0.78, 0.98, -0.20],
+      "geometry": {"kind": "box", "size": [0.40, 0.04, 0.40]},
+      "material": {"base_color": [0.27, 0.23, 0.20], "roughness": 0.76, "metallic": 0.0}
+    },
+    {
+      "id": "lantern_stand",
+      "position": [0.22, 0.52, 0.08],
+      "geometry": {"kind": "box", "size": [0.24, 1.04, 0.24]},
+      "material": {"base_color": [0.18, 0.15, 0.13], "roughness": 0.82, "metallic": 0.0}
+    },
+    {
+      "id": "lantern_flame_core",
+      "position": [0.22, 1.24, 0.08],
+      "geometry": {"kind": "sphere", "radius": 0.042, "segments": 14},
+      "material": {"base_color": [1.0, 0.76, 0.42], "roughness": 0.35, "metallic": 0.0}
+    },
+    {
+      "id": "curb_back",
+      "position": [0.0, 0.12, -1.78],
+      "geometry": {"kind": "box", "size": [10.4, 0.24, 0.26]},
+      "material": {"base_color": [0.24, 0.22, 0.20], "roughness": 0.86, "metallic": 0.0}
+    },
+    {
+      "id": "pillar_left",
+      "position": [-1.25, 1.35, -1.55],
+      "geometry": {"kind": "cylinder", "radius": 0.16, "height": 2.70, "segments": 24},
+      "material": {"base_color": [0.36, 0.32, 0.28], "roughness": 0.82, "metallic": 0.0}
+    },
+    {
+      "id": "pillar_right",
+      "position": [1.45, 1.35, -1.55],
+      "geometry": {"kind": "cylinder", "radius": 0.16, "height": 2.70, "segments": 24},
+      "material": {"base_color": [0.36, 0.32, 0.28], "roughness": 0.82, "metallic": 0.0}
+    }
+  ],
+  "humans": [
+    {
+      "id_prefix": "elena",
+      "position": [-0.26, 0.0, 0.06],
+      "yaw_deg": 22.0,
+      "target_height_m": 1.72,
+      "keepout_m": 0.90,
+      "params": {
+        "name": "Elena",
+        "gender": 0.0,
+        "age": 0.34,
+        "muscle": 0.56,
+        "weight": 0.44,
+        "height": 0.56,
+        "rig_type": "game_engine",
+        "skin_mhmat": "young_caucasian_female/young_caucasian_female.mhmat",
+        "skin_material_type": "GAMEENGINE",
+        "eyes": "low-poly/low-poly.mhclo",
+        "eye_mhmat": "bluegreen.mhmat",
+        "eyebrows": "eyebrow002/eyebrow002.mhclo",
+        "eyelashes": "eyelashes01/eyelashes01.mhclo",
+        "teeth": "teeth_base/teeth_base.mhclo",
+        "hair": "ponytail01/ponytail01.mhclo",
+        "clothes": ["female_casualsuit01/female_casualsuit01.mhclo"],
+        "pose": "relaxed",
+        "bake_pose": true,
+        "max_texture_size": 768
+      }
+    }
+  ],
+  "glbs": [
+    {
+      "id_prefix": "cobble",
+      "path": "${ROZZ_ASSETS_DIR}/scans/cc0_cobble_1k_opt.glb",
+      "position": [0.0, 0.0, -0.8],
+      "ground": false,
+      "center_xz": true,
+      "yaw_deg": 0.0
+    },
+    {
+      "id_prefix": "wall",
+      "path": "${ROZZ_ASSETS_DIR}/scans/cc0_brick_wide_1k_opt.glb",
+      "position": [0.0, 0.0, -1.90],
+      "ground": false,
+      "center_xz": true,
+      "yaw_deg": 0.0
+    },
+    {
+      "id_prefix": "bust",
+      "path": "${ROZZ_ASSETS_DIR}/scans/cc0_bust_1k_opt.glb",
+      "position": [0.78, 1.00, -0.20],
+      "yaw_deg": -28.0,
+      "target_height_m": 0.48,
+      "keepout_m": 0.65
+    },
+    {
+      "id_prefix": "lantern",
+      "path": "${ROZZ_ASSETS_DIR}/scans/cc0_lantern_lod_opt.glb",
+      "position": [0.22, 1.04, 0.08],
+      "yaw_deg": -18.0,
+      "target_height_m": 0.44,
+      "keepout_m": 0.55
+    },
+    {
+      "id_prefix": "brass",
+      "path": "${ROZZ_ASSETS_DIR}/scans/cc0_brass_1k_opt.glb",
+      "position": [-0.92, 0.0, -0.18],
+      "yaw_deg": 24.0,
+      "target_height_m": 0.52,
+      "keepout_m": 0.55
+    }
+  ],
+  "scatter": [
+    {
+      "id_prefix": "rock",
+      "kind": "glb",
+      "path": "${ROZZ_ASSETS_DIR}/scans/cc0_boulder_lod_opt.glb",
+      "area_xz": [-2.2, -1.55, 2.2, 0.4],
+      "count": 4,
+      "min_dist": 0.95,
+      "seed": 41,
+      "height_range": [0.28, 0.50]
+    }
+  ]
+}

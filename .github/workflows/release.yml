@@ -1,0 +1,154 @@
+name: Release (Windows & Linux)
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            platform: Linux-x64
+            ext: tar.gz
+            bin: rozzmodeling
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            platform: Windows-x64
+            ext: zip
+            bin: rozzmodeling.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxext-dev xvfb xauth
+      - name: Build release binary (desktop + gpu)
+        run: cargo build --locked --release --all-features --target ${{ matrix.target }}
+      - name: Smoke test release binary
+        shell: bash
+        run: |
+          BIN="target/${{ matrix.target }}/release/${{ matrix.bin }}"
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            xvfb-run -a "$BIN" window --smoke-frames 5
+          else
+            "$BIN" --version
+            "$BIN" inspect --preset island
+            "$BIN" render --out smoke.png --width 320 --height 180
+          fi
+      - name: Package slim engine archive
+        shell: python
+        run: |
+          import hashlib, os, shutil, stat, tarfile, zipfile
+          from pathlib import Path
+
+          ver = os.environ.get("GITHUB_REF_NAME", "").lstrip("v")
+          if not ver or ver in ("main", "master"):
+              import tomllib
+              ver = tomllib.loads(Path("Cargo.toml").read_text("utf-8"))["package"]["version"]
+          platform = "${{ matrix.platform }}"
+          is_win = platform.startswith("Windows")
+          bin_src = Path("target/${{ matrix.target }}/release/${{ matrix.bin }}")
+          stage = Path("dist/RozzModeling")
+          if stage.exists():
+              shutil.rmtree(stage)
+          stage.mkdir(parents=True)
+
+          bin_dst = stage / ("RozzModeling.exe" if is_win else "rozzmodeling")
+          shutil.copy2(bin_src, bin_dst)
+          if not is_win:
+              os.chmod(bin_dst, os.stat(bin_dst).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+          for doc in ("README.md", "START_HERE.md", "AI_API.md", "KNOWN_ISSUES.md", "BENCHMARKS.md", "LICENSE"):
+              if Path(doc).is_file():
+                  shutil.copy2(doc, stage / doc)
+          for d in ("examples", "schemas", "sdk"):
+              if Path(d).is_dir():
+                  shutil.copytree(d, stage / d, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+          if Path("assets/ASSET-LICENSES.md").is_file():
+              (stage / "assets").mkdir(exist_ok=True)
+              shutil.copy2("assets/ASSET-LICENSES.md", stage / "assets/ASSET-LICENSES.md")
+          if Path("src/desktop_glyphs_LICENSE.txt").is_file():
+              (stage / "licenses").mkdir(exist_ok=True)
+              shutil.copy2("src/desktop_glyphs_LICENSE.txt", stage / "licenses/Bitmap-font.txt")
+
+          launchers = {
+              "Start RozzModeling": "window",
+              "Studio": "window --scene {d}examples{s}studio.scene.json",
+              "Island": "window --scene {d}examples{s}island.scene.json",
+              "Portrait Styled": "window --scene {d}examples{s}portrait-styled.scene.json",
+              "Character": "window --preset human",
+              "Live Terrain": "window --scene {d}examples{s}terrain.scene.json",
+              "Optics Studio": "window --scene {d}examples{s}optics.scene.json",
+          }
+          if is_win:
+              for name, args in launchers.items():
+                  cmd = args.format(d="%~dp0", s="\\")
+                  (stage / f"{name}.cmd").write_bytes(
+                      f'@echo off\r\ncd /d "%~dp0"\r\n"%~dp0RozzModeling.exe" {cmd}\r\nif errorlevel 1 pause\r\n'.encode("ascii")
+                  )
+              for cmd in ("Sculpt Million.cmd", "Sculpt Rosette.cmd", "Virtual Geometry.cmd", "Ray Tracing.cmd", "Check RT.cmd"):
+                  p = Path("tools/detail") / cmd
+                  if p.is_file():
+                      shutil.copy2(p, stage / cmd)
+          else:
+              for name, args in launchers.items():
+                  slug = name.lower().replace(" ", "-")
+                  cmd = args.format(d="$DIR/", s="/")
+                  sh = stage / f"{slug}.sh"
+                  sh.write_text(f'#!/usr/bin/env bash\nset -e\nDIR="$(cd "$(dirname "$0")" && pwd)"\nexec "$DIR/rozzmodeling" {cmd}\n', encoding="utf-8")
+                  os.chmod(sh, os.stat(sh).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+          # Write SHA256SUMS for every file inside package
+          sums = []
+          for p in sorted(stage.rglob("*")):
+              if p.is_file():
+                  h = hashlib.sha256(p.read_bytes()).hexdigest()
+                  sums.append(f"{h}  {p.relative_to(stage).as_posix()}")
+          (stage / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="utf-8")
+
+          out_dir = Path("release")
+          out_dir.mkdir(exist_ok=True)
+          base = f"RozzModeling-{ver}-{platform}"
+          if is_win:
+              out = out_dir / f"{base}.zip"
+              with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+                  for p in sorted(stage.rglob("*")):
+                      if p.is_file():
+                          zf.write(p, f"RozzModeling/{p.relative_to(stage).as_posix()}")
+          else:
+              out = out_dir / f"{base}.tar.gz"
+              with tarfile.open(out, "w:gz") as tf:
+                  tf.add(stage, arcname="RozzModeling")
+          print(f"[PACKED] {out} ({out.stat().st_size / 1048576:.2f} MB)")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.platform }}
+          path: release/*
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, 'preview') || contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') }}
+          files: artifacts/*

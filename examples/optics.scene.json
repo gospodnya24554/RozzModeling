@@ -1,0 +1,422 @@
+{
+  "version": 1,
+  "camera": {
+    "eye": [
+      0.6,
+      1.59,
+      6.13
+    ],
+    "target": [
+      -0.11,
+      0.94,
+      -0.22
+    ],
+    "fov_y_deg": 34.0
+  },
+  "light": {
+    "direction": [
+      -0.45,
+      0.76,
+      0.36
+    ],
+    "color": [
+      1.0,
+      0.89,
+      0.73
+    ],
+    "intensity": 3.4
+  },
+  "objects": [
+    {
+      "id": "limestone-floor",
+      "position": [
+        0.0,
+        -0.09,
+        0.8
+      ],
+      "geometry": {
+        "kind": "box",
+        "size": [
+          7.0,
+          0.18,
+          8.0
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.69,
+          0.64,
+          0.55
+        ],
+        "roughness": 0.78,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "plaster-back",
+      "position": [
+        0.0,
+        2.2,
+        -3.0
+      ],
+      "geometry": {
+        "kind": "box",
+        "size": [
+          6.2,
+          4.4,
+          0.12
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.72,
+          0.7,
+          0.65
+        ],
+        "roughness": 0.92,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "red-plaster-wall",
+      "position": [
+        -3.15,
+        2.2,
+        0.0
+      ],
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.12,
+          4.4,
+          6.16
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.54,
+          0.083,
+          0.039
+        ],
+        "roughness": 0.9,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "teal-plaster-wall",
+      "position": [
+        3.15,
+        2.2,
+        0.0
+      ],
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.12,
+          4.4,
+          6.16
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.038,
+          0.27,
+          0.25
+        ],
+        "roughness": 0.9,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "roof-front",
+      "position": [
+        0.0,
+        4.46,
+        2.64
+      ],
+      "geometry": {
+        "kind": "box",
+        "size": [
+          6.42,
+          0.12,
+          0.94
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.72,
+          0.7,
+          0.65
+        ],
+        "roughness": 0.82,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "roof-rear",
+      "position": [
+        0.0,
+        4.46,
+        -2.48
+      ],
+      "geometry": {
+        "kind": "box",
+        "size": [
+          6.42,
+          0.12,
+          1.2
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.72,
+          0.7,
+          0.65
+        ],
+        "roughness": 0.82,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "roof-lintel",
+      "position": [
+        -0.88,
+        4.46,
+        0.18
+      ],
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.19,
+          0.12,
+          4.13
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.72,
+          0.7,
+          0.65
+        ],
+        "roughness": 0.82,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "ochre-platform",
+      "position": [
+        -0.91,
+        0.16,
+        -0.1
+      ],
+      "geometry": {
+        "kind": "box",
+        "size": [
+          2.42,
+          0.32,
+          1.96
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.49,
+          0.34,
+          0.2
+        ],
+        "roughness": 0.8,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "ochre-platform-cap",
+      "position": [
+        -0.91,
+        0.355,
+        -0.1
+      ],
+      "geometry": {
+        "kind": "box",
+        "size": [
+          2.32,
+          0.07,
+          1.86
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.72,
+          0.7,
+          0.65
+        ],
+        "roughness": 0.71,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "blue-platform",
+      "position": [
+        1.33,
+        0.1,
+        -0.90000004
+      ],
+      "geometry": {
+        "kind": "box",
+        "size": [
+          1.74,
+          0.2,
+          1.72
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.095,
+          0.18,
+          0.19
+        ],
+        "roughness": 0.65,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "back-wall-reveal",
+      "position": [
+        -0.14,
+        0.14,
+        -2.91
+      ],
+      "geometry": {
+        "kind": "box",
+        "size": [
+          5.96,
+          0.28,
+          0.1
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.51,
+          0.48,
+          0.43
+        ],
+        "roughness": 0.78,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "bronze-left-inlay",
+      "position": [
+        -2.1,
+        2.65,
+        -2.91
+      ],
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.047,
+          2.25,
+          0.046
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.96,
+          0.5,
+          0.19
+        ],
+        "roughness": 0.44,
+        "metallic": 1.0
+      }
+    },
+    {
+      "id": "bronze-right-inlay",
+      "position": [
+        -1.95,
+        2.65,
+        -2.91
+      ],
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.047,
+          2.25,
+          0.046
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.96,
+          0.5,
+          0.19
+        ],
+        "roughness": 0.44,
+        "metallic": 1.0
+      }
+    },
+    {
+      "id": "satin-gold",
+      "position": [
+        -0.91,
+        1.273,
+        -0.08
+      ],
+      "geometry": {
+        "kind": "sphere",
+        "radius": 0.885,
+        "segments": 104
+      },
+      "material": {
+        "base_color": [
+          0.96,
+          0.5,
+          0.19
+        ],
+        "roughness": 0.26,
+        "metallic": 1.0
+      }
+    },
+    {
+      "id": "ocean-ceramic",
+      "position": [
+        1.33,
+        0.915,
+        -0.90000004
+      ],
+      "geometry": {
+        "kind": "sphere",
+        "radius": 0.715,
+        "segments": 96
+      },
+      "material": {
+        "base_color": [
+          0.028,
+          0.093,
+          0.24
+        ],
+        "roughness": 0.225,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "chalk",
+      "position": [
+        0.51,
+        0.287,
+        1.8199999
+      ],
+      "geometry": {
+        "kind": "sphere",
+        "radius": 0.287,
+        "segments": 64
+      },
+      "material": {
+        "base_color": [
+          0.77,
+          0.66,
+          0.5
+        ],
+        "roughness": 0.59,
+        "metallic": 0.0
+      }
+    }
+  ]
+}

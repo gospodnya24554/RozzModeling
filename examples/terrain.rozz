@@ -1,0 +1,14 @@
+terrain "Valley" {
+  seed: 10004
+  min_chunk: [-2,-2]
+  chunks: [4,4]
+  chunk_size: 16m
+  height: 11m
+  resolution: 32
+  lod_pixels: 2.1
+  material { base_color: [.25,.42,.19] roughness: .91 metallic: 0 }
+}
+delete "island"
+delete "ocean"
+camera { eye: [26,20,35] target: [0,2.5,0] fov_y_deg: 48deg }
+light { direction: [-.65,.75,.48] color: [1,.92,.78] intensity: 2.9 }

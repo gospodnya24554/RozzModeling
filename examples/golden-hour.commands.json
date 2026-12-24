@@ -1,0 +1,1 @@
+{"version":1,"commands":[{"op":"set_light","light":{"direction":[-0.58,0.30,0.75],"color":[1.0,0.66,0.37],"intensity":3.2}},{"op":"set_camera","camera":{"eye":[0,3.55,12.25],"target":[0,0.95,0],"fov_y_deg":34}}]}

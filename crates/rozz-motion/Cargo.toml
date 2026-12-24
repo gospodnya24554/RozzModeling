@@ -1,0 +1,11 @@
+[package]
+name = "rozz-motion"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+publish = false
+description = "Bounded authoring tracks, two-bone IK and causal attachment follow-through"
+
+[dependencies]
+glam = { version = "0.30", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }

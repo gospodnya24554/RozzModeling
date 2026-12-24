@@ -1,0 +1,56 @@
+name: Windows native MSVC package gate
+on:
+  workflow_dispatch:
+    inputs:
+      source_tree_sha256:
+        description: Independently verified canonical source tree SHA-256 (not the ZIP SHA-256)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  native-msvc:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          architecture: x64
+      - name: Native link, receipt, verified install and local CPU smoke
+        shell: pwsh
+        env:
+          ROZZ_SOURCE_PIN: ${{ inputs.source_tree_sha256 }}
+          ROZZ_EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if ($LASTEXITCODE -ne 0 -or -not $vs) { throw 'MSVC x64 Visual Studio installation not found' }
+          & (Join-Path $vs 'Common7/Tools/Launch-VsDevShell.ps1') -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
+          $out = Join-Path $env:RUNNER_TEMP 'rozz-native-gate-output'
+          & python -B tools/windows_native_release_gate.py --expected-source-tree-sha256 $env:ROZZ_SOURCE_PIN --expected-commit $env:ROZZ_EXPECTED_COMMIT --out-dir $out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain verified job artifacts (not a release)
+        if: ${{ success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-msvc-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/rozz-native-gate-output/RozzModeling-*-Windows-x64.zip
+            ${{ runner.temp }}/rozz-native-gate-output/WindowsNativeGate.json
+          if-no-files-found: error

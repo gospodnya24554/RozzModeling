@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "commands": [
+    {
+      "op": "set_point_bend",
+      "id": "adult_manikin",
+      "controller": {
+        "id": "nose",
+        "space": "object_local_m",
+        "anchor_m": [-0.00128683, 1.60813664, 0.05307490],
+        "axis": [1.0, 0.0, 0.0],
+        "radius_m": 0.028,
+        "angle_deg": -35.0,
+        "falloff": "quartic_sphere"
+      }
+    }
+  ]
+}

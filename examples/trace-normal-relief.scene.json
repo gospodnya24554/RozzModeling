@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "images": [
+    "iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAIAAAADnC86AAADMklEQVR42qXW23aiShCA4X7W0URFNKOgMQSQg8Qo4EQRNJF5z5Hurtqt+2IOK9GQWqsu6f7gglo/CwKMZrgKYRfIcipeXbFxIHYgcjGYondxphfHcfHBRsOC7r1smuKbwVuGGI7BttB3kc0inM0w9jCz5OtI7Idia8h0DPMHDO3TE1+DHQetRxzdw91AtnTe6FQNrer2xWQEgYNRiCxcgRdjGGJiQTaQux7PdbG+k4kJ88kV+4L6+IjjMXz/Ljsab94cGzfHdoebw5O6nMMiBRbspJVJKwHfx3gMWV8UGs+7Jzu+Zl9XO7zZPDYav1qtajiQ6kgaw3orkr1g01KMXsUgk+MYPA/jEWx6Itf4Vtn9K/bn1cFZXaWy2PG8rJKfnLmvYrgXvR3vZ2J0tpeftuupK7nfV2/lsSir+CCYswFjK/VcaAXvbcRoWcOuq5blr7fDMdvz561kTgzjFO7WsqvsvJ5dVz0cjnnBVy8ySoC5ET7M0UzO9raeXVctCv7jh3xeQviEbBqgHeJE2TH0a9pfUBcLUJvDDxTsoet/aKurP7I9B12lWu+r6tr31RmqXak+6QTXsl+UbcDTBH0L7Qe8H31F/Q3XsLWTvVA7yATLgMGd1Oqrf8GftTs800TSlUEP7rtSb/Gb+uq/8HXbhLUuNm2etoR/K8ym6DSqm8axrvoOfME2z/bChJUul7fCawjjG9caVafNB8N66vvwv/aL1Laik3N9LcwFuC5GBkS6dNrSaIl+VwxNUEfSOuqH8J+28b+difaG6ytpRGDbODXRHsB4CKMJOAHGKewKXr4dD2/HIr+uXoJ/2084XEA3ka1U3C6FHklzeloa6g+2bFTqfAnbtSjzqiyqfcZfVnL5DNFF9QqsxvHQ8tEMoBfArS8anmg7cmCDqgu1s9SbhRGmC9gn4mfCD7HYPsskgqcQA/+SeoYJ3UTpNUbpJkqvMUo3UXqNUbqJ0muM0k2UXmOUbqL0GqN0E6XXGKWbKL3GKN1E6TVG6SZKrzFKN1F6jVG6idJrjNJNlF5jlG6i9BqjdBOl1xilmyi9xijdROk1RukmSq8xSjdReo1RuonSa/8BKzFqiXpRM1cAAAAASUVORK5CYII="
+  ],
+  "camera": {
+    "eye": [
+      1.0,
+      0.62,
+      3.45
+    ],
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "fov_y_deg": 42
+  },
+  "light": {
+    "direction": [
+      -0.9,
+      0.45,
+      0.65
+    ],
+    "color": [
+      1.0,
+      0.92,
+      0.8
+    ],
+    "intensity": 2.8
+  },
+  "objects": [
+    {
+      "id": "embossed-copper",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "geometry": {
+        "kind": "mesh",
+        "positions": [
+          [
+            -1.45,
+            -0.9,
+            0.025
+          ],
+          [
+            1.45,
+            -0.9,
+            0.025
+          ],
+          [
+            1.45,
+            0.9,
+            0.025
+          ],
+          [
+            -1.45,
+            0.9,
+            0.025
+          ]
+        ],
+        "normals": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "indices": [
+          0,
+          1,
+          2,
+          0,
+          2,
+          3
+        ],
+        "uv": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.62,
+          0.28,
+          0.14
+        ],
+        "roughness": 0.45,
+        "metallic": 0.62
+      },
+      "normal_texture": {
+        "image": 0,
+        "scale": 1.25,
+        "tangents_f32le": "AACAPwAAAAAAAAAAAACAPwAAgD8AAAAAAAAAAAAAgD8AAIA/AAAAAAAAAAAAAIA/AACAPwAAAAAAAAAAAACAPw=="
+      }
+    },
+    {
+      "id": "backplate",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "geometry": {
+        "kind": "mesh",
+        "positions": [
+          [
+            -1.5,
+            -0.95,
+            0
+          ],
+          [
+            1.5,
+            -0.95,
+            0
+          ],
+          [
+            1.5,
+            0.95,
+            0
+          ],
+          [
+            -1.5,
+            0.95,
+            0
+          ]
+        ],
+        "normals": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "indices": [
+          0,
+          1,
+          2,
+          0,
+          2,
+          3
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.085,
+          0.11,
+          0.14
+        ],
+        "roughness": 0.6,
+        "metallic": 0.25
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# A finite rainfall-eroded Alpine island, all on the normal CPU/GLB geometry path.
+island "Колыбель" {
+  seed: 921 size: 12m
+  terrain {
+    height: 2.5m resolution: 64
+    thermal_erosion { iterations: 3 talus_degrees: 20deg }
+    hydraulic_erosion { iterations: 18 rainfall: .65 }
+    biome { climate: alpine moisture: .72 }
+  }
+  vegetation { palms: 0 }
+}
+camera { eye: [4,5.1,10] target: [0,.5,0] fov_y_deg: 40deg }

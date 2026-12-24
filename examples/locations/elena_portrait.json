@@ -1,0 +1,81 @@
+{
+  "width": 1280,
+  "height": 1280,
+  "hdri": "${ROZZ_ASSETS_DIR}/hdri//kiara_1_dawn_2k.hdr",
+  "gi_cascade": true,
+  "exposure_ev": 0.05,
+  "camera": {
+    "eye": [0.16, 1.56, 0.66],
+    "target": [0.0, 1.50, 0.02],
+    "fov_y_deg": 32.0
+  },
+  "light": {
+    "direction": [-0.74, 0.34, -0.58],
+    "color": [0.46, 0.62, 1.0],
+    "intensity": 0.85
+  },
+  "point_lights": [
+    {
+      "position": [0.42, 1.58, 0.48],
+      "color": [1.0, 0.72, 0.46],
+      "intensity": 2.4,
+      "radius": 4.0,
+      "emissive_radius": 0.0
+    },
+    {
+      "position": [-0.72, 1.68, -0.58],
+      "color": [0.62, 0.80, 1.0],
+      "intensity": 0.90,
+      "radius": 3.5,
+      "emissive_radius": 0.0
+    }
+  ],
+  "humans": [
+    {
+      "id_prefix": "elena",
+      "position": [0.0, 0.0, 0.0],
+      "yaw_deg": 12.0,
+      "target_height_m": 1.72,
+      "params": {
+        "name": "Elena",
+        "gender": 0.0,
+        "age": 0.30,
+        "muscle": 0.54,
+        "weight": 0.44,
+        "height": 0.56,
+        "rig_type": "game_engine",
+        "skin_mhmat": "young_caucasian_female2/young_caucasian_female2.mhmat",
+        "skin_material_type": "GAMEENGINE",
+        "eyes": "low-poly/low-poly.mhclo",
+        "eye_mhmat": "bluegreen.mhmat",
+        "eyebrows": "eyebrow002/eyebrow002.mhclo",
+        "eyelashes": "eyelashes01/eyelashes01.mhclo",
+        "teeth": "teeth_base/teeth_base.mhclo",
+        "hair_style_gen": "bob_wispy",
+        "natural_lids": true,
+        "hair_tint": [0.36, 0.23, 0.16],
+        "head_yaw_deg": -6.0,
+        "head_pitch_deg": 1.5,
+        "expression": "warm",
+        "skin_pores": true,
+        "skin_pore_strength": 0.38,
+        "clothes": [
+          "female_elegantsuit01/female_elegantsuit01.mhclo"
+        ],
+        "pose": "relaxed",
+        "bake_pose": true,
+        "max_texture_size": 1024
+      }
+    }
+  ],
+  "glbs": [
+    {
+      "id_prefix": "wall",
+      "path": "${ROZZ_ASSETS_DIR}/scans/cc0_mossy_wall_opt.glb",
+      "position": [0.0, 0.0, -1.65],
+      "ground": false,
+      "center_xz": true,
+      "yaw_deg": 0.0
+    }
+  ]
+}

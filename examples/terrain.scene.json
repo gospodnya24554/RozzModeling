@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "camera": {
+    "eye": [
+      12,
+      9,
+      17
+    ],
+    "target": [
+      0,
+      2.5,
+      0
+    ],
+    "fov_y_deg": 48.0
+  },
+  "light": {
+    "direction": [
+      -0.7,
+      0.42,
+      0.35
+    ],
+    "color": [
+      1.0,
+      0.83,
+      0.61
+    ],
+    "intensity": 4.8
+  },
+  "objects": [
+    {
+      "id": "Valley",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "geometry": {
+        "kind": "terrain",
+        "seed": 10004,
+        "min_chunk": [
+          -2,
+          -2
+        ],
+        "chunks": [
+          4,
+          4
+        ],
+        "chunk_size": 16.0,
+        "height": 16,
+        "resolution": 32,
+        "lod_pixels": 2.1
+      },
+      "material": {
+        "base_color": [
+          0.138,
+          0.223,
+          0.058
+        ],
+        "roughness": 0.91,
+        "metallic": 0.0
+      }
+    }
+  ]
+}

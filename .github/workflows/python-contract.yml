@@ -1,0 +1,22 @@
+name: Verify Python and generated contracts
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.10', '3.12']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -B tools/build_schemas.py --check
+      - run: python -B tools/test_build_schemas.py
+      - run: python -B -m unittest discover -s tools -p "test_windows*.py"

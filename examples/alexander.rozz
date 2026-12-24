@@ -1,0 +1,36 @@
+// AI-first declarative RozzModeling Script example matching §10 of the specification.
+human "Alexander" {
+    age: 28
+    height: 182cm
+    build: athletic
+
+    face {
+        eye_size: 0.72
+        eye_color: blue
+        smile: 0.25
+    }
+
+    hair {
+        color: chestnut
+        volume: 0.65
+        length: 0.60
+        beard: stubble
+    }
+
+    skin {
+        color: warm
+        roughness: 0.62
+    }
+
+    outfit {
+        top: shirt
+        top_color: slate
+        bottom: pants
+        bottom_color: charcoal
+        shoes: true
+        shoes_color: espresso
+    }
+}
+
+camera { eye: [0.16, 1.67, 0.72] target: [0.0, 1.65, 0.0] fov_y_deg: 30deg }
+light { direction: [-0.55, 0.72, 0.65] color: [1.0, 0.94, 0.87] intensity: 2.95 }

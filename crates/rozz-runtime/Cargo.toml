@@ -1,0 +1,12 @@
+[package]
+name = "rozz-runtime"
+version = "1.2.0-preview.1"
+edition = "2021"
+rust-version = "1.90"
+license = "MIT"
+description = "Deterministic Rust game runtime for RozzModeling: ECS, capsule character controller, raycasts, triggers, rules, event bus, and procedural WAV audio"
+
+[dependencies]
+glam = { version = "0.30", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+rozz-physics = { path = "../rozz-physics" }

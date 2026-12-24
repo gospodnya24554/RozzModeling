@@ -1,0 +1,10 @@
+// AI-first declarative scene using named PBR materials and lighting moods.
+box "Floor" { size: [8, 0.2, 8] position: [0, -0.1, 0] material: concrete }
+box "Pedestal" { size: [1.8, 0.35, 1.2] position: [-0.95, 0.175, -0.1] material: oak }
+box "Wall" { size: [8, 4.2, 0.25] position: [0, 2.0, -2.0] material: stone }
+sphere "GoldSphere" { radius: 0.62 position: [-0.95, 0.97, -0.1] material: gold }
+sphere "ChromeSphere" { radius: 0.48 position: [0.75, 0.48, 0.25] material { preset: chrome roughness: 0.08 } }
+sphere "CopperOrb" { radius: 0.30 position: [0.05, 0.30, 0.95] material: copper }
+sphere "CeramicOrb" { radius: 0.22 position: [1.25, 0.22, 0.95] material: ceramic }
+light { mood: golden_hour }
+camera { eye: [2.4, 1.75, 3.85] target: [-0.05, 0.65, 0.0] fov_y_deg: 38deg }

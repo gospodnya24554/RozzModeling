@@ -1,0 +1,55 @@
+[workspace]
+resolver = "2"
+members = ["crates/rozz-trace-medium", "crates/rozzmodeling-live", "crates/rozzmodeling-assets", "crates/rozz-world", "crates/rozz-modeling", "crates/rozz-motion", "crates/rozz-script-presets", "crates/rozz-versions", "crates/rozz-pbr", "crates/rozz-mega-geo", "crates/rozz-gi-cascade", "crates/rozz-physics", "crates/rozz-runtime"]
+
+[package]
+name = "rozzmodeling"
+version = "1.2.0-preview.1"
+edition = "2021"
+rust-version = "1.90"
+license = "MIT"
+repository = "https://github.com/gospodnya24554/RozzModeling"
+publish = false
+description = "A compact Rust 3D engine for deterministic procedural scenes and agent editing"
+
+[features]
+default = ["desktop"]
+desktop = ["dep:minifb", "dep:raw-window-handle", "dep:x11-dl", "dep:rozzmodeling-live"]
+gpu = ["dep:wgpu", "dep:pollster", "dep:bytemuck"]
+
+[dependencies]
+rozz-modeling = { path = "crates/rozz-modeling" }
+rozz-motion = { path = "crates/rozz-motion" }
+rozz-script-presets = { path = "crates/rozz-script-presets" }
+rozz-versions = { path = "crates/rozz-versions" }
+rozz-pbr = { path = "crates/rozz-pbr" }
+rozz-mega-geo = { path = "crates/rozz-mega-geo" }
+rozz-gi-cascade = { path = "crates/rozz-gi-cascade" }
+rozz-physics = { path = "crates/rozz-physics" }
+rozz-runtime = { path = "crates/rozz-runtime" }
+rozzmodeling-assets = { path = "crates/rozzmodeling-assets" }
+rozz-world = { path = "crates/rozz-world" }
+rozz-trace-medium = { path = "crates/rozz-trace-medium" }
+rozzmodeling-live = { path = "crates/rozzmodeling-live", optional = true }
+base64 = "=0.22.1"
+crc32fast = { version = "=1.5.6", default-features = false }
+flate2 = { version = "=1.1.11", default-features = false }
+glam = { version = "0.30", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+png = "0.17"
+jpeg-encoder = { version = "=0.7.1", default-features = false, features = ["std"] }
+minifb = { version = "0.28", optional = true, default-features = false, features = ["x11"] }
+
+wgpu = { version = "31.0.1", optional = true, default-features = false, features = ["std", "gles", "vulkan", "dx12", "metal", "wgsl"] }
+pollster = { version = "1.0.3", optional = true }
+bytemuck = { version = "1.25.2", optional = true, features = ["derive"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+raw-window-handle = { version = "0.6", optional = true }
+x11-dl = { version = "2.21", optional = true }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

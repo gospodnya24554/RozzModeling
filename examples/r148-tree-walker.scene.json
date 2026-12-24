@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "camera": {
+    "eye": [
+      2.53,
+      1.36,
+      3.22
+    ],
+    "target": [
+      0,
+      0.58,
+      -0.025
+    ],
+    "fov_y_deg": 29
+  },
+  "light": {
+    "direction": [
+      -0.7,
+      0.85,
+      0.45
+    ],
+    "color": [
+      1.0,
+      0.91,
+      0.82
+    ],
+    "intensity": 2.75
+  },
+  "objects": [
+    {
+      "id": "Tern",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "geometry": {
+        "kind": "creature",
+        "family": "authored",
+        "seed": 112,
+        "length": 2.2,
+        "build": 0,
+        "limb_span": 1,
+        "tail_ratio": 1,
+        "skeleton": {
+          "joints": [
+            {
+              "name": "core",
+              "point": [
+                0,
+                0.36,
+                -0.055
+              ],
+              "radius": 0.116
+            },
+            {
+              "name": "thorax",
+              "point": [
+                0,
+                0.39,
+                0.11
+              ],
+              "radius": 0.099,
+              "parent": 0
+            },
+            {
+              "name": "face",
+              "point": [
+                0.01,
+                0.44,
+                0.255
+              ],
+              "radius": 0.077,
+              "parent": 1
+            },
+            {
+              "name": "crown.R",
+              "point": [
+                -0.055,
+                0.49,
+                0.253
+              ],
+              "radius": 0.032,
+              "parent": 2
+            },
+            {
+              "name": "tip.R",
+              "point": [
+                -0.1,
+                0.56,
+                0.211
+              ],
+              "radius": 0.025,
+              "parent": 3
+            },
+            {
+              "name": "crown.L",
+              "point": [
+                0.055,
+                0.49,
+                0.253
+              ],
+              "radius": 0.032,
+              "parent": 2
+            },
+            {
+              "name": "tip.L",
+              "point": [
+                0.1,
+                0.56,
+                0.211
+              ],
+              "radius": 0.025,
+              "parent": 5
+            },
+            {
+              "name": "hip.front",
+              "point": [
+                0,
+                0.335,
+                0.164
+              ],
+              "radius": 0.052,
+              "parent": 1
+            },
+            {
+              "name": "knee.front",
+              "point": [
+                0.005,
+                0.183,
+                0.254
+              ],
+              "radius": 0.039,
+              "parent": 7
+            },
+            {
+              "name": "pad.front",
+              "point": [
+                0.0,
+                0.036,
+                0.149
+              ],
+              "radius": 0.036,
+              "parent": 8,
+              "contact": true
+            },
+            {
+              "name": "hip.R",
+              "point": [
+                -0.091,
+                0.317,
+                -0.136
+              ],
+              "radius": 0.057,
+              "parent": 0
+            },
+            {
+              "name": "knee.R",
+              "point": [
+                -0.183,
+                0.19,
+                -0.226
+              ],
+              "radius": 0.044,
+              "parent": 10
+            },
+            {
+              "name": "pad.R",
+              "point": [
+                -0.239,
+                0.036,
+                -0.129
+              ],
+              "radius": 0.036,
+              "parent": 11,
+              "contact": true
+            },
+            {
+              "name": "hip.L",
+              "point": [
+                0.091,
+                0.317,
+                -0.136
+              ],
+              "radius": 0.057,
+              "parent": 0
+            },
+            {
+              "name": "knee.L",
+              "point": [
+                0.183,
+                0.19,
+                -0.226
+              ],
+              "radius": 0.044,
+              "parent": 13
+            },
+            {
+              "name": "pad.L",
+              "point": [
+                0.239,
+                0.036,
+                -0.129
+              ],
+              "radius": 0.036,
+              "parent": 14,
+              "contact": true
+            },
+            {
+              "name": "tail.base",
+              "point": [
+                0.0,
+                0.38,
+                -0.238
+              ],
+              "radius": 0.066,
+              "parent": 0
+            },
+            {
+              "name": "tail.prong.R",
+              "point": [
+                -0.118,
+                0.34,
+                -0.383
+              ],
+              "radius": 0.035,
+              "parent": 16
+            },
+            {
+              "name": "tail.prong.L",
+              "point": [
+                0.091,
+                0.414,
+                -0.357
+              ],
+              "radius": 0.037,
+              "parent": 16
+            }
+          ]
+        }
+      },
+      "material": {
+        "base_color": [
+          0.29,
+          0.49,
+          0.3
+        ],
+        "roughness": 0.65,
+        "metallic": 0.04
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "commands": [
+    {
+      "op": "modify_object",
+      "id": "island",
+      "position": [0.0, 0.32, 0.0]
+    }
+  ]
+}

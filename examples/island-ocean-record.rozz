@@ -1,0 +1,19 @@
+// A direct Island and a separate, finite, static Water object.
+island "Берег" {
+  seed: 48291
+  size: 12m
+  position: [-.35,4cm,50cm]
+  terrain { height: 265cm resolution: 40 thermal_erosion { iterations: 3 talus_degrees: 32deg } }
+  vegetation { palms: 3 }
+  material { base_color: [.071,.245,.061] roughness: .84 metallic: 0 }
+  ocean {
+    id: "Кромка"
+    size: 28m
+    resolution: 26
+    amplitude: 120mm
+    position: [75cm,-20cm,-75mm]
+    material { base_color: [.015,.158,.24] roughness: .14 metallic: .03 }
+  }
+}
+camera { eye: [.5,4.3,12] target: [.2,.25,0] fov_y_deg: 38deg }
+light { direction: [-.66,.82,.42] color: [1,.92,.79] intensity: 4.15 }

@@ -1,0 +1,10 @@
+[package]
+name = "rozz-world"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+publish = false
+description = "Bounded native landscape transport and climate zones"
+
+[dependencies]
+rozz-modeling = { path = "../rozz-modeling" }

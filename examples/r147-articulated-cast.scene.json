@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "camera": {
+    "eye": [
+      4.6,
+      2.1,
+      5.1
+    ],
+    "target": [
+      0,
+      0.82,
+      0
+    ],
+    "fov_y_deg": 35
+  },
+  "light": {
+    "direction": [
+      -0.7,
+      0.85,
+      0.45
+    ],
+    "color": [
+      1.0,
+      0.91,
+      0.82
+    ],
+    "intensity": 2.75
+  },
+  "objects": [
+    {
+      "id": "Mika",
+      "position": [
+        -0.7,
+        0,
+        0
+      ],
+      "geometry": {
+        "kind": "human",
+        "height": 1.69,
+        "build": -0.26,
+        "shoulder_width": -0.22,
+        "age": 32,
+        "facial_form": {
+          "jaw_width": -0.28,
+          "cheek_depth": 0.32,
+          "skull_width": -0.64,
+          "nose_length": 0.54,
+          "asymmetry": -0.47,
+          "smile": 0.62,
+          "brow_raise": 0.19,
+          "eye_size": 0.85,
+          "hair_volume": 0.9
+        }
+      },
+      "material": {
+        "base_color": [
+          0.48,
+          0.29,
+          0.18
+        ],
+        "roughness": 0.72,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "Ren",
+      "position": [
+        0.35,
+        0,
+        0
+      ],
+      "geometry": {
+        "kind": "human",
+        "height": 1.9,
+        "build": 0.32,
+        "shoulder_width": 0.42,
+        "age": 55,
+        "facial_form": {
+          "jaw_width": 0.52,
+          "cheek_depth": -0.22,
+          "skull_width": 0.67,
+          "nose_length": -0.38,
+          "asymmetry": 0.54,
+          "smile": 0.13,
+          "brow_raise": 0.68,
+          "eye_size": 0.62,
+          "hair_volume": 0.26
+        }
+      },
+      "material": {
+        "base_color": [
+          0.57,
+          0.35,
+          0.23
+        ],
+        "roughness": 0.72,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "Asterwing",
+      "position": [
+        1.47,
+        0,
+        0.2
+      ],
+      "geometry": {
+        "kind": "creature",
+        "family": "dune_runner",
+        "seed": 7,
+        "length": 1.32,
+        "build": -0.2,
+        "limb_span": 0.93,
+        "tail_ratio": 1.09,
+        "legs": 7,
+        "eyes": 3,
+        "wings": true,
+        "horns": true
+      },
+      "material": {
+        "base_color": [
+          0.15,
+          0.42,
+          0.33
+        ],
+        "roughness": 0.65,
+        "metallic": 0.04
+      }
+    },
+    {
+      "id": "studio_ground",
+      "position": [
+        0.0,
+        -0.1,
+        0.0
+      ],
+      "geometry": {
+        "kind": "box",
+        "size": [
+          24.0,
+          0.2,
+          24.0
+        ]
+      },
+      "material": {
+        "base_color": [
+          0.12,
+          0.18,
+          0.23
+        ],
+        "roughness": 0.72,
+        "metallic": 0.0
+      }
+    }
+  ]
+}

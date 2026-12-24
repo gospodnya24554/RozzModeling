@@ -1,0 +1,18 @@
+// Direct nested Island controls from §10, names preserved in UTF-8.
+island "Парадиз" {
+  seed: 48291
+  size: 12m
+  terrain {
+    height: 265cm
+    resolution: 132
+    thermal_erosion { iterations: 8 talus_degrees: 32deg }
+  }
+  vegetation { palms: 18 }
+  material { base_color: [.071,.245,.061] roughness: .84 metallic: 0 }
+}
+water "Кромка" {
+  size: 32m resolution: 82 amplitude: 49mm
+  material { base_color: [.012,.164,.221] roughness: .17 metallic: 0 }
+}
+camera { eye: [0,5.1,12] target: [0,.7,0] fov_y_deg: 34deg }
+light { direction: [-.66,.82,.42] color: [1,.92,.79] intensity: 4.15 }

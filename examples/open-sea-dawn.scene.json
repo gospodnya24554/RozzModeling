@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "camera": {"eye": [-16.0, 1.65, -5.0], "target": [-20.0, -0.95, -35.0], "fov_y_deg": 31.0},
+  "light": {"direction": [0.05, 0.118, -1.0], "color": [1.0, 0.76, 0.5], "intensity": 0.006},
+  "objects": [
+    {
+      "id": "open-sea",
+      "position": [0.0, 0.0, -104.0],
+      "geometry": {"kind": "water", "size": 288.0, "resolution": 128, "amplitude": 0.42},
+      "material": {"base_color": [0.025, 0.11, 0.21], "roughness": 0.14, "metallic": 0.0}
+    }
+  ]
+}

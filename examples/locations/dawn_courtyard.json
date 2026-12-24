@@ -1,0 +1,125 @@
+{
+  "width": 1280,
+  "height": 720,
+  "hdri": "${ROZZ_ASSETS_DIR}/hdri//kiara_1_dawn_2k.hdr",
+  "gi_cascade": true,
+  "camera": {
+    "eye": [0.42, 1.38, 2.52],
+    "target": [0.02, 1.18, -0.10],
+    "fov_y_deg": 38.0
+  },
+  "light": {
+    "direction": [-0.76, 0.34, 0.55],
+    "color": [1.0, 0.78, 0.52],
+    "intensity": 2.6
+  },
+  "blocks": [
+    {
+      "id": "floor",
+      "position": [0.0, -0.02, -1.2],
+      "geometry": {"kind": "box", "size": [14.0, 0.04, 12.0]},
+      "material": {"base_color": [0.13, 0.115, 0.105], "roughness": 0.78, "metallic": 0.0}
+    },
+    {
+      "id": "plinth",
+      "position": [0.56, 0.54, -0.12],
+      "geometry": {"kind": "box", "size": [0.34, 1.08, 0.34]},
+      "material": {"base_color": [0.26, 0.22, 0.19], "roughness": 0.80, "metallic": 0.0}
+    },
+    {
+      "id": "plinth_cap",
+      "position": [0.56, 1.10, -0.12],
+      "geometry": {"kind": "box", "size": [0.40, 0.05, 0.40]},
+      "material": {"base_color": [0.32, 0.28, 0.24], "roughness": 0.76, "metallic": 0.0}
+    },
+    {
+      "id": "curb_back",
+      "position": [0.0, 0.14, -2.10],
+      "geometry": {"kind": "box", "size": [10.0, 0.28, 0.32]},
+      "material": {"base_color": [0.24, 0.21, 0.19], "roughness": 0.86, "metallic": 0.0}
+    }
+  ],
+  "scatter": [
+    {
+      "id_prefix": "col",
+      "kind": "pillar",
+      "area_xz": [-3.6, -3.4, 3.6, -1.8],
+      "count": 7,
+      "min_dist": 1.15,
+      "seed": 17,
+      "radius": 0.13,
+      "height": 2.35,
+      "scale_range": [0.92, 1.08],
+      "roughness": 0.82,
+      "palette": [
+        [0.44, 0.39, 0.34],
+        [0.39, 0.35, 0.31],
+        [0.48, 0.42, 0.36]
+      ]
+    },
+    {
+      "id_prefix": "stone",
+      "kind": "boulder",
+      "area_xz": [-3.0, -1.9, 3.0, 0.6],
+      "count": 8,
+      "min_dist": 0.85,
+      "seed": 77,
+      "radius": 0.16,
+      "scale_range": [0.65, 1.35],
+      "roughness": 0.90,
+      "palette": [
+        [0.24, 0.22, 0.20],
+        [0.28, 0.25, 0.22]
+      ]
+    }
+  ],
+  "humans": [
+    {
+      "id_prefix": "elena",
+      "position": [-0.30, 0.0, 0.06],
+      "yaw_deg": 18.0,
+      "target_height_m": 1.72,
+      "keepout_m": 0.95,
+      "params": {
+        "name": "Elena",
+        "gender": 0.0,
+        "age": 0.34,
+        "muscle": 0.56,
+        "weight": 0.44,
+        "height": 0.56,
+        "rig_type": "game_engine",
+        "skin_mhmat": "young_caucasian_female/young_caucasian_female.mhmat",
+        "skin_material_type": "GAMEENGINE",
+        "eyes": "low-poly/low-poly.mhclo",
+        "eye_mhmat": "bluegreen.mhmat",
+        "eyebrows": "eyebrow002/eyebrow002.mhclo",
+        "eyelashes": "eyelashes01/eyelashes01.mhclo",
+        "teeth": "teeth_base/teeth_base.mhclo",
+        "hair": "ponytail01/ponytail01.mhclo",
+        "clothes": ["female_casualsuit01/female_casualsuit01.mhclo"],
+        "pose": "relaxed",
+        "bake_pose": true,
+        "pose_arm_drop_deg": 38.0,
+        "max_texture_size": 512
+      }
+    }
+  ],
+  "glbs": [
+    {
+      "id_prefix": "bust",
+      "path": "${ROZZ_ASSETS_DIR}/scans/cc0_bust_gal.glb",
+      "position": [0.56, 1.125, -0.12],
+      "yaw_deg": -26.0,
+      "target_height_m": 0.48,
+      "keepout_m": 0.70
+    },
+    {
+      "id_prefix": "brass",
+      "path": "${ROZZ_ASSETS_DIR}/scans/cc0_brass_gal.glb",
+      "position": [-0.95, 0.0, -0.65],
+      "yaw_deg": 20.0,
+      "target_height_m": 0.56,
+      "keepout_m": 0.55
+    }
+  ]
+}

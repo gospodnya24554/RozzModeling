@@ -1,0 +1,3199 @@
+{
+  "roots": {
+    "scene": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "RozzModeling scene, version 1",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "camera": {
+          "$ref": "#/$defs/camera"
+        },
+        "light": {
+          "$ref": "#/$defs/light"
+        },
+        "objects": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/object"
+          }
+        },
+        "stock_athletic_top": {
+          "type": "object",
+          "description": "Optional native editor attachment on the sole direct stock human at its origin.",
+          "additionalProperties": false,
+          "properties": {
+            "actor": {
+              "$ref": "#/$defs/id"
+            },
+            "profile": {
+              "const": "stock_athletic_top_v1"
+            },
+            "base_color": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "texture": {
+              "type": "object",
+              "description": "Optional opaque embedded sRGB 64, 128 or 256 square PNG using the unchanged stock atlas; no path.",
+              "additionalProperties": false,
+              "required": [
+                "chart",
+                "png"
+              ],
+              "properties": {
+                "chart": {
+                  "const": "stock_athletic_top_uv_v1"
+                },
+                "png": {
+                  "type": "string",
+                  "contentEncoding": "base64",
+                  "contentMediaType": "image/png",
+                  "maxLength": 371372
+                }
+              }
+            }
+          },
+          "required": [
+            "actor",
+            "profile",
+            "base_color"
+          ]
+        },
+        "images": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "contentMediaType": "image/png",
+            "maxLength": 1048576
+          }
+        },
+        "trace_media": {
+          "type": "object",
+          "description": "Optional scene-authored finite CPU trace media. Runtime verifies ordered fog bounds, unique existing closed subsurface owners and supported material roles.",
+          "additionalProperties": false,
+          "anyOf": [
+            {
+              "required": [
+                "fog"
+              ]
+            },
+            {
+              "required": [
+                "subsurface"
+              ]
+            }
+          ],
+          "properties": {
+            "fog": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "min",
+                "max",
+                "extinction",
+                "albedo"
+              ],
+              "properties": {
+                "min": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "minimum": -8192,
+                    "maximum": 8192
+                  }
+                },
+                "max": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "minimum": -8192,
+                    "maximum": 8192
+                  }
+                },
+                "extinction": {
+                  "type": "number",
+                  "minimum": 0.001,
+                  "maximum": 16,
+                  "description": "Extinction per metre."
+                },
+                "albedo": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              }
+            },
+            "subsurface": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "object",
+                  "strength",
+                  "extinction",
+                  "albedo"
+                ],
+                "properties": {
+                  "object": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "strength": {
+                    "type": "number",
+                    "minimum": 0.001,
+                    "maximum": 1
+                  },
+                  "extinction": {
+                    "type": "number",
+                    "minimum": 0.001,
+                    "maximum": 64,
+                    "description": "Extinction per metre."
+                  },
+                  "albedo": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "version",
+        "camera",
+        "light",
+        "objects"
+      ]
+    },
+    "commands": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "RozzModeling atomic edit batch, version 1",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "commands": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "create_object"
+                  },
+                  "object": {
+                    "$ref": "#/$defs/object"
+                  }
+                },
+                "required": [
+                  "op",
+                  "object"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "modify_object"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "position": {
+                    "$ref": "#/$defs/position"
+                  },
+                  "material": {
+                    "$ref": "#/$defs/mapped_metallic_roughness_material",
+                    "description": "Roughness below 0.04 requires an existing metallic_roughness_texture binding on the target object."
+                  },
+                  "geometry": {
+                    "$ref": "#/$defs/geometry"
+                  }
+                },
+                "required": [
+                  "op",
+                  "id"
+                ],
+                "anyOf": [
+                  {
+                    "required": [
+                      "position"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "material"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "geometry"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "delete_object"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "required": [
+                  "op",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "add_custom_joint"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "joint": {
+                    "$ref": "#/$defs/custom_joint"
+                  }
+                },
+                "required": [
+                  "op",
+                  "id",
+                  "joint"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "set_custom_joint_angle"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "joint_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]{1,48}$"
+                  },
+                  "angle_deg": {
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "op",
+                  "id",
+                  "joint_id",
+                  "angle_deg"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "clear_custom_joint"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "joint_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]{1,48}$"
+                  }
+                },
+                "required": [
+                  "op",
+                  "id",
+                  "joint_id"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "duplicate_object"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "new_id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "position": {
+                    "$ref": "#/$defs/position"
+                  }
+                },
+                "required": [
+                  "op",
+                  "id",
+                  "new_id"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "sculpt_mesh"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "center": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": -8192,
+                      "maximum": 8192
+                    }
+                  },
+                  "radius": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 256
+                  },
+                  "brush": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "const": "smooth"
+                          },
+                          "strength": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "strength"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "const": "inflate"
+                          },
+                          "amount": {
+                            "type": "number",
+                            "minimum": -256,
+                            "maximum": 256
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "amount"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "const": "grab"
+                          },
+                          "offset": {
+                            "type": "array",
+                            "minItems": 3,
+                            "maxItems": 3,
+                            "items": {
+                              "type": "number",
+                              "minimum": -256,
+                              "maximum": 256
+                            }
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "offset"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "op",
+                  "id",
+                  "center",
+                  "radius",
+                  "brush"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "simplify_mesh"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "target_triangles": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16383
+                  }
+                },
+                "required": [
+                  "op",
+                  "id",
+                  "target_triangles"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "unwrap_mesh"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "required": [
+                  "op",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "set_camera"
+                  },
+                  "camera": {
+                    "$ref": "#/$defs/camera"
+                  }
+                },
+                "required": [
+                  "op",
+                  "camera"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "set_light"
+                  },
+                  "light": {
+                    "$ref": "#/$defs/light"
+                  }
+                },
+                "required": [
+                  "op",
+                  "light"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "prepare_point_bend"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "required": [
+                  "op",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "unprepare_point_bend"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "required": [
+                  "op",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "set_point_bend"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "controller": {
+                    "$ref": "#/$defs/point_bend"
+                  }
+                },
+                "required": [
+                  "op",
+                  "id",
+                  "controller"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "set_joint_pose"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "pose": {
+                    "$ref": "#/$defs/joint_pose"
+                  }
+                },
+                "required": [
+                  "op",
+                  "id",
+                  "pose"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "clear_joint_pose"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "required": [
+                  "op",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "clear_point_bend"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "controller_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+                  }
+                },
+                "required": [
+                  "op",
+                  "id",
+                  "controller_id"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "version",
+        "commands"
+      ]
+    },
+    "editor-batch": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Revision-bound atomic open-editor transaction",
+      "description": "Up to 16384 UTF-8 bytes. Optional load_project must be first and optional save_project last; both require the explicitly granted local checkpoint. No paths or shell. Range/identity and actual update are validated by the document owner.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "commands"
+      ],
+      "properties": {
+        "revision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Current positive u64 revision in canonical decimal."
+        },
+        "commands": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "create_object"
+                  },
+                  "object": {
+                    "$ref": "#/$defs/object"
+                  }
+                },
+                "required": [
+                  "op",
+                  "object"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "modify_object"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "position": {
+                    "$ref": "#/$defs/position"
+                  },
+                  "material": {
+                    "$ref": "#/$defs/mapped_metallic_roughness_material",
+                    "description": "Roughness below 0.04 requires an existing metallic_roughness_texture binding on the target object."
+                  },
+                  "geometry": {
+                    "$ref": "#/$defs/geometry"
+                  }
+                },
+                "required": [
+                  "op",
+                  "id"
+                ],
+                "anyOf": [
+                  {
+                    "required": [
+                      "position"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "material"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "geometry"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "delete_object"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "required": [
+                  "op",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "sculpt_mesh"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "center": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": -8192,
+                      "maximum": 8192
+                    }
+                  },
+                  "radius": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 256
+                  },
+                  "brush": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "const": "smooth"
+                          },
+                          "strength": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "strength"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "const": "inflate"
+                          },
+                          "amount": {
+                            "type": "number",
+                            "minimum": -256,
+                            "maximum": 256
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "amount"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "const": "grab"
+                          },
+                          "offset": {
+                            "type": "array",
+                            "minItems": 3,
+                            "maxItems": 3,
+                            "items": {
+                              "type": "number",
+                              "minimum": -256,
+                              "maximum": 256
+                            }
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "offset"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "op",
+                  "id",
+                  "center",
+                  "radius",
+                  "brush"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "simplify_mesh"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "target_triangles": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16383
+                  }
+                },
+                "required": [
+                  "op",
+                  "id",
+                  "target_triangles"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "unwrap_mesh"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "required": [
+                  "op",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "set_camera"
+                  },
+                  "camera": {
+                    "$ref": "#/$defs/camera"
+                  }
+                },
+                "required": [
+                  "op",
+                  "camera"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "set_light"
+                  },
+                  "light": {
+                    "$ref": "#/$defs/light"
+                  }
+                },
+                "required": [
+                  "op",
+                  "light"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "save_project"
+                  }
+                },
+                "required": [
+                  "op"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "load_project"
+                  }
+                },
+                "required": [
+                  "op"
+                ]
+              }
+            ]
+          },
+          "x-project-command-order": {
+            "first": "load_project",
+            "last": "save_project"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "At most 64 UTF-8 bytes; Unicode alphanumeric, _, ., -."
+    },
+    "position": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "minimum": -8192,
+        "maximum": 8192
+      }
+    },
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "base_color": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "roughness": {
+          "type": "number",
+          "minimum": 0.04,
+          "maximum": 1
+        },
+        "metallic": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "base_color",
+        "roughness",
+        "metallic"
+      ]
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eye": {
+          "$ref": "#/$defs/position"
+        },
+        "target": {
+          "$ref": "#/$defs/position"
+        },
+        "fov_y_deg": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 150
+        }
+      },
+      "required": [
+        "eye",
+        "target",
+        "fov_y_deg"
+      ]
+    },
+    "light": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": -8192,
+            "maximum": 8192
+          }
+        },
+        "color": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "intensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "direction",
+        "color",
+        "intensity"
+      ]
+    },
+    "geometry": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "island"
+            },
+            "size": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 8192
+            },
+            "height": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 4096
+            },
+            "resolution": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 240
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "palms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64,
+              "default": 0
+            },
+            "thermal_erosion": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "iterations": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16
+                },
+                "talus_degrees": {
+                  "type": "number",
+                  "minimum": 15,
+                  "maximum": 48
+                }
+              },
+              "required": [
+                "iterations",
+                "talus_degrees"
+              ]
+            },
+            "hydraulic_erosion": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "iterations": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32
+                },
+                "rainfall": {
+                  "type": "number",
+                  "minimum": 0.01,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "iterations",
+                "rainfall"
+              ]
+            },
+            "biome": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "climate": {
+                  "enum": [
+                    "temperate",
+                    "arid",
+                    "alpine"
+                  ]
+                },
+                "moisture": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "climate",
+                "moisture"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "size",
+            "height",
+            "resolution",
+            "seed"
+          ],
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "thermal_erosion"
+                ]
+              },
+              {
+                "required": [
+                  "hydraulic_erosion"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "resolution": {
+                "maximum": 160
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "water"
+            },
+            "size": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 8192
+            },
+            "resolution": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 480
+            },
+            "amplitude": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 409.6
+            }
+          },
+          "required": [
+            "kind",
+            "size",
+            "resolution",
+            "amplitude"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "box"
+            },
+            "size": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 8192
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "size"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "sphere"
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 8192
+            },
+            "segments": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 128
+            }
+          },
+          "required": [
+            "kind",
+            "radius",
+            "segments"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "mesh"
+            },
+            "positions": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 262144,
+              "items": {
+                "$ref": "#/$defs/position"
+              }
+            },
+            "uv": {
+              "type": "array",
+              "maxItems": 262144,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "normals": {
+              "type": "array",
+              "maxItems": 262144,
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "indices": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 1572864,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 262143
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "positions",
+            "indices"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "mesh_packed"
+            },
+            "positions": {
+              "type": "string",
+              "description": "Standard Base64 of little-endian float32 XYZ vectors",
+              "maxLength": 4194304
+            },
+            "uv": {
+              "type": "array",
+              "maxItems": 262144,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "normals": {
+              "type": "string",
+              "description": "Standard Base64 of little-endian float32 XYZ vectors",
+              "maxLength": 4194304
+            },
+            "indices": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 1572864,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 262143
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "positions",
+            "normals",
+            "indices"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "mesh_compact"
+            },
+            "positions": {
+              "type": "string",
+              "description": "Standard Base64 of little-endian float32 XYZ vectors",
+              "maxLength": 4194304
+            },
+            "uv": {
+              "type": "array",
+              "maxItems": 262144,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "normals": {
+              "type": "string",
+              "description": "Standard Base64 of little-endian float32 XYZ vectors",
+              "maxLength": 4194304
+            },
+            "indices": {
+              "type": "string",
+              "minLength": 14,
+              "maxLength": 2097152,
+              "pattern": "^(u16le|u32le):[A-Za-z0-9+/]+$",
+              "description": "Standard Base64 of ordered little-endian triangle indices. Use u16le when all indices are below 65536, otherwise u32le. No padding: a complete triangle occupies 6 or 12 bytes."
+            }
+          },
+          "required": [
+            "kind",
+            "positions",
+            "indices"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "mesh_compact_uv"
+            },
+            "positions": {
+              "type": "string",
+              "description": "Standard Base64 of little-endian float32 XYZ vectors",
+              "maxLength": 4194304
+            },
+            "uv_f32le": {
+              "type": "string",
+              "contentEncoding": "base64",
+              "minLength": 32,
+              "maxLength": 2097152,
+              "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+              "description": "Canonical standard Base64 of finite little-endian float32 UV pairs (8 bytes per vertex, one pair per position)."
+            },
+            "normals": {
+              "type": "string",
+              "description": "Standard Base64 of little-endian float32 XYZ vectors",
+              "maxLength": 4194304
+            },
+            "indices": {
+              "type": "string",
+              "minLength": 14,
+              "maxLength": 2097152,
+              "pattern": "^(u16le|u32le):[A-Za-z0-9+/]+$",
+              "description": "Standard Base64 of ordered little-endian triangle indices. Use u16le when all indices are below 65536, otherwise u32le. No padding: a complete triangle occupies 6 or 12 bytes."
+            }
+          },
+          "required": [
+            "kind",
+            "positions",
+            "indices",
+            "uv_f32le"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "mesh_compact_rgb"
+            },
+            "positions": {
+              "type": "string",
+              "description": "Standard Base64 of little-endian float32 XYZ vectors",
+              "maxLength": 4194304
+            },
+            "normals": {
+              "type": "string",
+              "description": "Standard Base64 of little-endian float32 XYZ vectors",
+              "maxLength": 4194304
+            },
+            "indices": {
+              "type": "string",
+              "minLength": 14,
+              "maxLength": 2097152,
+              "pattern": "^(u16le|u32le):[A-Za-z0-9+/]+$",
+              "description": "Standard Base64 of ordered little-endian triangle indices. Use u16le when all indices are below 65536, otherwise u32le. No padding: a complete triangle occupies 6 or 12 bytes."
+            },
+            "rgb_f32le": {
+              "type": "string",
+              "contentEncoding": "base64",
+              "minLength": 48,
+              "maxLength": 524288,
+              "pattern": "^(?:[A-Za-z0-9+/]{16})+$",
+              "description": "Canonical unpadded standard Base64 of linear little-endian f32 RGB triples; one finite [0,1] triple per position. OPAQUE scalar material only."
+            }
+          },
+          "required": [
+            "kind",
+            "positions",
+            "indices",
+            "normals",
+            "rgb_f32le"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "cylinder"
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 8192
+            },
+            "height": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 8192
+            },
+            "segments": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 128
+            }
+          },
+          "required": [
+            "kind",
+            "radius",
+            "height",
+            "segments"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "cone"
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 8192
+            },
+            "height": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 8192
+            },
+            "segments": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 128
+            }
+          },
+          "required": [
+            "kind",
+            "radius",
+            "height",
+            "segments"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "capsule"
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 4096
+            },
+            "height": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 8192
+            },
+            "segments": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 128
+            }
+          },
+          "required": [
+            "kind",
+            "radius",
+            "height",
+            "segments"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "torus"
+            },
+            "major_radius": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 8192
+            },
+            "minor_radius": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 8191.99
+            },
+            "segments": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 128
+            },
+            "tube_segments": {
+              "type": "integer",
+              "minimum": 6,
+              "maximum": 64
+            }
+          },
+          "required": [
+            "kind",
+            "major_radius",
+            "minor_radius",
+            "segments",
+            "tube_segments"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "lathe"
+            },
+            "profile": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 64,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 8192
+                  },
+                  {
+                    "type": "number",
+                    "minimum": -4096,
+                    "maximum": 4096
+                  }
+                ]
+              }
+            },
+            "segments": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 128
+            }
+          },
+          "required": [
+            "kind",
+            "profile",
+            "segments"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "modified"
+            },
+            "source": {
+              "$ref": "#/$defs/geometry"
+            },
+            "modifiers": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/modifier"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "modifiers"
+          ],
+          "if": {
+            "properties": {
+              "modifiers": {
+                "contains": {
+                  "properties": {
+                    "kind": {
+                      "const": "local_bend"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "modifiers"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "const": "mesh"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "modifiers": {
+                "minItems": 2,
+                "maxItems": 2,
+                "prefixItems": [
+                  {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "rotate",
+                          "scale"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "const": "local_bend"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  }
+                ],
+                "items": false
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "modifiers"
+                ],
+                "properties": {
+                  "modifiers": {
+                    "contains": {
+                      "properties": {
+                        "kind": {
+                          "const": "loop_subdivide"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source": {
+                    "properties": {
+                      "kind": {
+                        "const": "mesh"
+                      },
+                      "uv": {
+                        "maxItems": 0
+                      },
+                      "normals": {
+                        "maxItems": 0
+                      },
+                      "positions": {
+                        "maxItems": 49152
+                      },
+                      "indices": {
+                        "maxItems": 49152
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  },
+                  "modifiers": {
+                    "maxItems": 1
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "csg"
+            },
+            "resolution": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 32
+            },
+            "base": {
+              "$ref": "#/$defs/solid"
+            },
+            "operations": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "enum": [
+                      "union",
+                      "subtract",
+                      "intersect"
+                    ]
+                  },
+                  "solid": {
+                    "$ref": "#/$defs/solid"
+                  }
+                },
+                "required": [
+                  "op",
+                  "solid"
+                ]
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "resolution",
+            "base",
+            "operations"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "terrain"
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "min_chunk": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": -8192,
+                "maximum": 8192
+              }
+            },
+            "chunks": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16
+              }
+            },
+            "chunk_size": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 256
+            },
+            "height": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 256
+            },
+            "resolution": {
+              "enum": [
+                8,
+                16,
+                32,
+                64
+              ]
+            },
+            "lod_pixels": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 16
+            }
+          },
+          "required": [
+            "kind",
+            "seed",
+            "min_chunk",
+            "chunks",
+            "chunk_size",
+            "height",
+            "resolution",
+            "lod_pixels"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "human"
+            },
+            "height": {
+              "type": "number",
+              "minimum": 0.9,
+              "maximum": 2.35
+            },
+            "build": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            },
+            "shoulder_width": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            },
+            "age": {
+              "type": "number",
+              "minimum": 18,
+              "maximum": 80
+            },
+            "point_bend": {
+              "$ref": "#/$defs/point_bend"
+            },
+            "joint_pose": {
+              "$ref": "#/$defs/joint_pose"
+            },
+            "custom_joint": {
+              "$ref": "#/$defs/custom_joint"
+            },
+            "facial_form": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "jaw_width": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "cheek_depth": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "skull_width": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "nose_length": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "asymmetry": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "smile": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "brow_raise": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "hair_volume": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "eye_size": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "identity": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "body": {
+                      "enum": [
+                        "rangy",
+                        "compact",
+                        "powerful"
+                      ]
+                    },
+                    "face": {
+                      "enum": [
+                        "oval",
+                        "angular",
+                        "round"
+                      ]
+                    },
+                    "seed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    },
+                    "leg_length": {
+                      "type": "number",
+                      "minimum": -1,
+                      "maximum": 1
+                    },
+                    "hip_width": {
+                      "type": "number",
+                      "minimum": -1,
+                      "maximum": 1
+                    },
+                    "eye_spacing": {
+                      "type": "number",
+                      "minimum": -1,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "seed"
+                  ]
+                },
+                "skin_detail": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "seed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    },
+                    "density": {
+                      "type": "number",
+                      "minimum": 0.05,
+                      "maximum": 1
+                    },
+                    "depth": {
+                      "type": "number",
+                      "minimum": 0.05,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "seed",
+                    "density",
+                    "depth"
+                  ]
+                },
+                "expression": {
+                  "enum": [
+                    "neutral",
+                    "joy",
+                    "concern",
+                    "surprise",
+                    "focus"
+                  ]
+                },
+                "frown": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "squint": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "jaw_width",
+                "cheek_depth"
+              ],
+              "description": "Authored adult facial form. Extended features support valid adult body shapes on admitted routes; the legacy jaw/cheek-only form retains its direct stock Human requirements."
+            },
+            "motion": {
+              "$ref": "#/$defs/motion_layer"
+            }
+          },
+          "required": [
+            "kind",
+            "height",
+            "build",
+            "shoulder_width",
+            "age"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "creature"
+            },
+            "family": {
+              "enum": [
+                "dune_runner",
+                "ridge_stalker",
+                "authored"
+              ]
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "length": {
+              "type": "number",
+              "minimum": 0.8,
+              "maximum": 4
+            },
+            "build": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            },
+            "limb_span": {
+              "type": "number",
+              "minimum": 0.8,
+              "maximum": 1.2
+            },
+            "tail_ratio": {
+              "type": "number",
+              "minimum": 0.8,
+              "maximum": 1.2
+            },
+            "legs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "eyes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "wings": {
+              "type": "boolean"
+            },
+            "horns": {
+              "type": "boolean"
+            },
+            "skeleton": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "joints": {
+                  "type": "array",
+                  "minItems": 7,
+                  "maxItems": 32,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.-]{1,32}$"
+                      },
+                      "parent": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 30
+                      },
+                      "point": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "radius": {
+                        "type": "number",
+                        "minimum": 0.024,
+                        "maximum": 0.14
+                      },
+                      "contact": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "point",
+                      "radius"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "joints"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "family",
+            "seed",
+            "length",
+            "build",
+            "limb_span",
+            "tail_ratio"
+          ],
+          "description": "Bounded deterministic native creature. Authored graphs supply their own tree and 2–8 physical two-link support chains; the native validator enforces connectivity, foot reach and surface bounds.",
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "family": {
+                    "const": "authored"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "skeleton"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "legs"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "eyes"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "wings"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "horns"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "skeleton"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "object": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "position": {
+          "$ref": "#/$defs/position"
+        },
+        "material": {
+          "type": "object"
+        },
+        "geometry": {
+          "$ref": "#/$defs/geometry"
+        },
+        "base_color_texture": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
+            "alpha_factor": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "filter": {
+              "enum": [
+                "nearest",
+                "linear"
+              ],
+              "default": "nearest",
+              "description": "Sampling of this UV0 base-color binding, not the shared image. LINEAR is limited to one-sided static OPAQUE base color, repeat, no mipmaps."
+            },
+            "alpha_cutoff": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Optional binary alpha cutoff; absent is opaque."
+            }
+          },
+          "required": [
+            "image",
+            "alpha_factor"
+          ],
+          "if": {
+            "properties": {
+              "filter": {
+                "const": "linear"
+              }
+            },
+            "required": [
+              "filter"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "alpha_cutoff"
+              ]
+            }
+          }
+        },
+        "normal_texture": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "tangents_f32le": {
+              "type": "string",
+              "contentEncoding": "base64",
+              "minLength": 24,
+              "maxLength": 699052,
+              "description": "Standard Base64 of authored little-endian float32 tangent XYZW vectors; W is +/-1."
+            }
+          },
+          "required": [
+            "image",
+            "scale",
+            "tangents_f32le"
+          ]
+        },
+        "double_sided": {
+          "type": "boolean",
+          "default": false,
+          "description": "Explicit two-sided shading for an opaque scalar mesh with authored normals, direct or with one Y-only rotation. Back faces reverse the shading normal."
+        },
+        "metallic_roughness_texture": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            }
+          },
+          "required": [
+            "image"
+          ],
+          "description": "Static UV0 binding. Linear G roughness and B metallic. The offline CPU tracer admits its scoped composition with binary nearest MASK; other backends retain their per-profile limits."
+        }
+      },
+      "required": [
+        "id",
+        "position",
+        "material",
+        "geometry"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "metallic_roughness_texture"
+            ]
+          },
+          "then": {
+            "properties": {
+              "material": {
+                "$ref": "#/$defs/mapped_metallic_roughness_material"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "material": {
+                "$ref": "#/$defs/material"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "geometry": {
+                "properties": {
+                  "kind": {
+                    "const": "mesh_compact_rgb"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            },
+            "required": [
+              "geometry"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "base_color_texture"
+                  ]
+                },
+                {
+                  "required": [
+                    "normal_texture"
+                  ]
+                },
+                {
+                  "required": [
+                    "metallic_roughness_texture"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "double_sided": {
+                "const": true
+              }
+            },
+            "required": [
+              "double_sided"
+            ]
+          },
+          "then": {
+            "properties": {
+              "geometry": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "mesh",
+                          "mesh_packed",
+                          "mesh_compact",
+                          "mesh_compact_rgb"
+                        ]
+                      },
+                      "uv": {
+                        "maxItems": 0
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "normals"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "const": "modified"
+                      },
+                      "source": {
+                        "properties": {
+                          "kind": {
+                            "enum": [
+                              "mesh",
+                              "mesh_packed",
+                              "mesh_compact",
+                              "mesh_compact_rgb"
+                            ]
+                          },
+                          "uv": {
+                            "maxItems": 0
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "normals"
+                        ]
+                      },
+                      "modifiers": {
+                        "minItems": 1,
+                        "maxItems": 1,
+                        "items": {
+                          "properties": {
+                            "kind": {
+                              "const": "rotate"
+                            },
+                            "degrees": {
+                              "type": "array",
+                              "minItems": 3,
+                              "maxItems": 3,
+                              "prefixItems": [
+                                {
+                                  "const": 0
+                                },
+                                {
+                                  "type": "number",
+                                  "minimum": -360,
+                                  "maximum": 360
+                                },
+                                {
+                                  "const": 0
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "degrees"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "source",
+                      "modifiers"
+                    ]
+                  }
+                ]
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "base_color_texture"
+                  ]
+                },
+                {
+                  "required": [
+                    "normal_texture"
+                  ]
+                },
+                {
+                  "required": [
+                    "metallic_roughness_texture"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "geometry": {
+                "properties": {
+                  "kind": {
+                    "const": "creature"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            },
+            "required": [
+              "geometry"
+            ]
+          },
+          "then": {
+            "properties": {
+              "position": {
+                "items": {
+                  "type": "number",
+                  "minimum": -8,
+                  "maximum": 8
+                }
+              },
+              "double_sided": {
+                "const": false
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "base_color_texture"
+                  ]
+                },
+                {
+                  "required": [
+                    "normal_texture"
+                  ]
+                },
+                {
+                  "required": [
+                    "metallic_roughness_texture"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "modifier": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "rotate"
+            },
+            "degrees": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "degrees"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "scale"
+            },
+            "factors": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 20
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "factors"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "twist"
+            },
+            "degrees": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            }
+          },
+          "required": [
+            "kind",
+            "degrees"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "taper"
+            },
+            "bottom": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 4
+            },
+            "top": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "kind",
+            "bottom",
+            "top"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "loop_subdivide"
+            },
+            "levels": {
+              "type": "integer",
+              "const": 1
+            }
+          },
+          "required": [
+            "kind",
+            "levels"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Final post-affine, object-local surface bend. Exactly one Rotate or nonuniform Scale on a direct untextured indexed Mesh precedes it.",
+          "properties": {
+            "kind": {
+              "const": "local_bend"
+            },
+            "controller": {
+              "$ref": "#/$defs/point_bend"
+            }
+          },
+          "required": [
+            "kind",
+            "controller"
+          ]
+        }
+      ]
+    },
+    "solid": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "sphere"
+            },
+            "center": {
+              "$ref": "#/$defs/position"
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 4096
+            }
+          },
+          "required": [
+            "kind",
+            "center",
+            "radius"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "box"
+            },
+            "center": {
+              "$ref": "#/$defs/position"
+            },
+            "size": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 8192
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "center",
+            "size"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "cylinder"
+            },
+            "center": {
+              "$ref": "#/$defs/position"
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 4096
+            },
+            "height": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 8192
+            }
+          },
+          "required": [
+            "kind",
+            "center",
+            "radius",
+            "height"
+          ]
+        }
+      ]
+    },
+    "custom_joint": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One extra weighted leaf on the unchanged canonical stock mesh and rig. The two legacy nose profiles remain narrower. Direct donor weights, connectivity and support are validated at runtime.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,48}$"
+        },
+        "profile": {
+          "enum": [
+            "stock_nose_v1",
+            "stock_nose_patch_v1",
+            "stock_weighted_leaf_v1"
+          ]
+        },
+        "parent": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+          "description": "Exact existing canonical name, not a nearest match or a descendant-weight donor."
+        },
+        "triangle_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 26755
+        },
+        "barycentric": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "description": "Canonical triangle barycentrics summing to one."
+        },
+        "radius_m": {
+          "type": "number",
+          "minimum": 0.012,
+          "maximum": 0.028
+        },
+        "axis": {
+          "const": "x"
+        },
+        "angle_deg": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "id",
+        "profile",
+        "parent",
+        "triangle_index",
+        "barycentric",
+        "radius_m",
+        "axis",
+        "angle_deg"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "profile": {
+                "const": "stock_nose_v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parent": {
+                "const": "head"
+              },
+              "triangle_index": {
+                "const": 346
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "profile": {
+                "const": "stock_nose_patch_v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parent": {
+                "const": "head"
+              },
+              "triangle_index": {
+                "enum": [
+                  346,
+                  347,
+                  9051
+                ]
+              },
+              "radius_m": {
+                "const": 0.018
+              }
+            }
+          }
+        }
+      ]
+    },
+    "joint_pose": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One existing weighted joint on one direct canonical human per project. Mutually exclusive with point_bend on that actor.",
+      "properties": {
+        "joint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Exact canonical joint name; at most 64 UTF-8 bytes; positive influence in its subtree."
+        },
+        "axis": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": -1.00005,
+            "maximum": 1.00005
+          },
+          "description": "Joint-local unit vector; squared length within 0.0001 of one."
+        },
+        "angle_deg": {
+          "type": "number",
+          "minimum": -15,
+          "maximum": 15
+        },
+        "base_clip": {
+          "enum": [
+            "idle",
+            "walk",
+            "run",
+            "wave",
+            "jaw"
+          ]
+        },
+        "base_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 3.2,
+          "description": "Less than the selected clip's duration; runtimes enforce the per-clip bound."
+        }
+      },
+      "required": [
+        "joint",
+        "axis",
+        "angle_deg",
+        "base_clip",
+        "base_seconds"
+      ]
+    },
+    "point_bend": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+        },
+        "space": {
+          "const": "object_local_m"
+        },
+        "anchor_m": {
+          "$ref": "#/$defs/position"
+        },
+        "axis": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": -1.00005,
+            "maximum": 1.00005
+          },
+          "description": "Signed unit axis. Runtime requires squared norm within 0.0001 of 1."
+        },
+        "radius_m": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 2.35
+        },
+        "angle_deg": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "falloff": {
+          "const": "quartic_sphere"
+        }
+      },
+      "required": [
+        "id",
+        "space",
+        "anchor_m",
+        "axis",
+        "radius_m",
+        "angle_deg",
+        "falloff"
+      ]
+    },
+    "mapped_metallic_roughness_material": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "base_color": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "roughness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "metallic": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "base_color",
+        "roughness",
+        "metallic"
+      ]
+    },
+    "motion_key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick",
+        "target"
+      ],
+      "properties": {
+        "tick": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        },
+        "target": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "motion_track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "limb",
+        "keys"
+      ],
+      "properties": {
+        "limb": {
+          "enum": [
+            "arm_l",
+            "arm_r",
+            "leg_l",
+            "leg_r"
+          ]
+        },
+        "keys": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/motion_key"
+          }
+        }
+      }
+    },
+    "motion_layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clip"
+      ],
+      "properties": {
+        "clip": {
+          "enum": [
+            "idle",
+            "walk",
+            "run",
+            "wave",
+            "jaw"
+          ]
+        },
+        "tracks": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/motion_track"
+          }
+        },
+        "followers": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "cloth",
+              "hair",
+              "tail"
+            ]
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "tracks"
+          ],
+          "properties": {
+            "tracks": {
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "required": [
+            "followers"
+          ],
+          "properties": {
+            "followers": {
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    }
+  }
+}

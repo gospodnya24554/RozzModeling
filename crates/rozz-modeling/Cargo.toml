@@ -1,0 +1,10 @@
+[package]
+name = "rozz-modeling"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+publish = false
+description = "Bounded mesh sculpt, simplification and UV chart kernels"
+
+[dependencies]
+glam = "0.30"

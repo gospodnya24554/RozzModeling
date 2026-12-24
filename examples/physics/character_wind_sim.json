@@ -1,0 +1,23 @@
+{
+  "steps": 60,
+  "dt": 0.0166667,
+  "substeps": 6,
+  "emit_floor": false,
+  "base_scene": "elena_portrait.scene.json",
+  "camera": { "eye": [0.72, 1.48, 1.38], "target": [0.0, 1.24, -0.02], "fov_y_deg": 38.0 },
+  "light": { "direction": [-0.68, 0.50, 0.54], "color": [1.0, 0.90, 0.76], "intensity": 2.9 },
+  "wind": { "direction": [2.8, 0.35, -1.8], "gust_strength": 1.95, "frequency": 2.6 },
+  "colliders": [
+    { "center": [0.0, 1.58, 0.0], "radius": 0.11 },
+    { "center": [0.0, 1.25, -0.02], "radius": 0.16 }
+  ],
+  "banners": [
+    { "id": "elena_cloak", "top_left": [-0.21, 1.40, -0.11], "cols": 12, "rows": 16, "width": 0.42, "height": 0.78, "color": [0.58, 0.11, 0.14] }
+  ],
+  "hair_strands": [
+    { "id": "wind_lock_l0", "root": [-0.09, 1.58, 0.01], "segments": 9, "seg_len": 0.040, "dir": [-0.15, -1.0, -0.10], "color": [0.22, 0.13, 0.08] },
+    { "id": "wind_lock_l1", "root": [-0.10, 1.56, -0.03], "segments": 9, "seg_len": 0.042, "dir": [-0.18, -1.0, -0.12], "color": [0.28, 0.17, 0.10] },
+    { "id": "wind_lock_r0", "root": [0.09, 1.58, 0.01], "segments": 9, "seg_len": 0.040, "dir": [0.15, -1.0, -0.10], "color": [0.22, 0.13, 0.08] },
+    { "id": "wind_lock_r1", "root": [0.10, 1.56, -0.03], "segments": 9, "seg_len": 0.042, "dir": [0.18, -1.0, -0.12], "color": [0.28, 0.17, 0.10] }
+  ]
+}

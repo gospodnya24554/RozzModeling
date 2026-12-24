@@ -1,0 +1,30 @@
+{
+  "steps": 90,
+  "dt": 0.0166667,
+  "substeps": 6,
+  "camera": { "eye": [0.4, 1.75, 4.9], "target": [0.0, 0.95, 0.0], "fov_y_deg": 40.0 },
+  "light": { "direction": [-0.68, 0.56, 0.48], "color": [1.0, 0.91, 0.78], "intensity": 3.0 },
+  "wind": { "direction": [3.2, 0.25, 1.4], "gust_strength": 1.85, "frequency": 2.4 },
+  "world": {
+    "ground_y": 0.0,
+    "bodies": [
+      { "id": "pivot_anchor", "shape": { "kind": "sphere", "radius": 0.06 }, "position": [-1.25, 2.35, 0.0], "mass": 0.0 },
+      { "id": "pend_bob",     "shape": { "kind": "sphere", "radius": 0.16 }, "position": [-0.55, 1.95, 0.05], "mass": 2.5 },
+      { "id": "crate_a",      "shape": { "kind": "box", "half_extents": [0.24, 0.24, 0.24] }, "position": [1.35, 0.24, 0.0], "mass": 4.0 },
+      { "id": "crate_b",      "shape": { "kind": "box", "half_extents": [0.22, 0.22, 0.22] }, "position": [1.35, 0.72, 0.0], "mass": 3.0 }
+    ],
+    "joints": [
+      { "kind": "distance", "a": 0, "b": 1, "rest_len": 0.80, "stiffness": 0.98 }
+    ]
+  },
+  "ragdolls": [
+    { "id_prefix": "ragdoll", "position": [0.10, 1.25, 0.0], "impulse": [0.85, 0.0, 0.20] }
+  ],
+  "banners": [
+    { "id": "wind_banner", "top_left": [-1.85, 2.25, -0.85], "cols": 14, "rows": 18, "width": 0.92, "height": 1.48, "color": [0.64, 0.14, 0.15] }
+  ],
+  "hair_strands": [
+    { "id": "strand_0", "root": [-1.25, 2.35, 0.0], "segments": 10, "seg_len": 0.09, "dir": [0.1, -1.0, 0.0], "color": [0.16, 0.10, 0.07] },
+    { "id": "strand_1", "root": [-1.18, 2.35, 0.02], "segments": 10, "seg_len": 0.09, "dir": [0.15, -1.0, 0.0], "color": [0.24, 0.15, 0.09] }
+  ]
+}

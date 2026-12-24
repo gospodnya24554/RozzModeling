@@ -1,0 +1,11 @@
+[package]
+name = "rozz-mega-geo"
+version = "1.2.0-preview.1"
+edition = "2021"
+rust-version = "1.90"
+license = "MIT"
+repository = "https://github.com/gospodnya24554/RozzModeling"
+publish = false
+description = "Cluster-LOD triangle hierarchy with Morton clustering, normal-cone backface culling, frustum culling, and BLAS sharing statistics (RTX Mega Geometry-inspired portable Rust backend)"
+
+[dependencies]

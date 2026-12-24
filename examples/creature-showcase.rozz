@@ -1,0 +1,20 @@
+// §8 showcase scene: organic desert reptile dune-runner with refined scales.
+box "Dunes" { size: [16, 0.2, 16] position: [0, -0.1, 0] material { preset: sand base_color: [0.76, 0.65, 0.48] roughness: 0.90 } }
+box "RidgeL" { size: [2.4, 0.55, 1.4] position: [-2.6, 0.22, -2.5] material { preset: clay base_color: [0.56, 0.38, 0.24] roughness: 0.88 } }
+box "RidgeR" { size: [1.8, 0.38, 1.1] position: [2.2, 0.14, -2.8] material { preset: stone base_color: [0.52, 0.46, 0.38] roughness: 0.86 } }
+creature "SunStrider" {
+    family: dune_runner
+    seed: 19
+    length: 1.9
+    build: 0.22
+    legs { count: 4 span: 1.0 }
+    eyes { count: 2 }
+    tail { ratio: 1.15 }
+    wings { enabled: false }
+    horns { enabled: true }
+    scales { frequency: 18 amplitude: 0.0026 }
+    position: [0, 0, 0]
+    material { base_color: [0.46, 0.31, 0.19] roughness: 0.58 metallic: 0.04 }
+}
+light { mood: golden_hour }
+camera { eye: [2.35, 1.18, 2.85] target: [0.0, 0.46, 0.0] fov_y_deg: 36deg }

@@ -1,0 +1,184 @@
+# Showcase: 3 distinct studio characters built with RozzModeling Script (.rozz)
+# Demonstrates independent body archetypes, skull/face shapes, proportions, hair styles, eyes, and skin tones.
+
+box "StudioFloor" {
+  size: [8m, 16cm, 6m]
+  position: [0, -0.08, 0]
+  material { preset: concrete base_color: [0.30, 0.31, 0.34] roughness: 0.78 }
+}
+
+box "StudioBackdrop" {
+  size: [8m, 4.2m, 18cm]
+  position: [0, 2.0, -1.65]
+  material { preset: ceramic base_color: [0.22, 0.24, 0.28] roughness: 0.86 }
+}
+
+cylinder "PlinthLeft" {
+  radius: 0.42
+  height: 0.08
+  position: [-1.18, 0.04, 0]
+  material { preset: stone base_color: [0.42, 0.41, 0.39] roughness: 0.65 }
+}
+
+cylinder "PlinthCenter" {
+  radius: 0.46
+  height: 0.10
+  position: [0, 0.05, 0.12]
+  material { preset: bronze roughness: 0.36 }
+}
+
+cylinder "PlinthRight" {
+  radius: 0.42
+  height: 0.08
+  position: [1.18, 0.04, 0]
+  material { preset: stone base_color: [0.42, 0.41, 0.39] roughness: 0.65 }
+}
+
+human "Elena" {
+  position: [-1.18, 0.08, 0]
+  height: 1.70
+  build: slim
+  shoulder_width: -0.20
+  age: 26
+  identity {
+    seed: 17
+    body: lanky
+    face: heart
+    leg_length: 0.45
+    hip_width: 0.15
+    torso_width: -0.25
+    neck_length: 0.35
+    chin_width: -0.45
+    forehead_height: 0.25
+    eye_spacing: 0.15
+  }
+  face {
+    jaw_width: -0.35
+    cheek_depth: 0.30
+    nose_length: -0.15
+    eye_size: 0.78
+    eye_color: green
+    expression: joy
+  }
+  hair {
+    style: long
+    volume: 0.72
+    length: 0.85
+    color: auburn
+  }
+  skin {
+    color: porcelain
+    roughness: 0.62
+  }
+  outfit {
+    top: shirt
+    top_color: teal
+    bottom: pants
+    bottom_color: charcoal
+    shoes: true
+    shoes_color: espresso
+  }
+}
+
+human "Marcus" {
+  position: [0, 0.10, 0.12]
+  height: 1.88
+  build: athletic
+  shoulder_width: 0.55
+  age: 34
+  identity {
+    seed: 42
+    body: powerful
+    face: square
+    leg_length: 0.10
+    torso_width: 0.55
+    hip_width: -0.15
+    chin_width: 0.65
+    brow_depth: 0.55
+    nose_bridge: 0.45
+    eye_spacing: -0.10
+  }
+  face {
+    jaw_width: 0.55
+    cheek_depth: 0.15
+    skull_width: 0.25
+    nose_length: 0.25
+    eye_size: 0.62
+    eye_color: amber
+    expression: focus
+  }
+  hair {
+    style: swept
+    volume: 0.65
+    length: 0.42
+    color: black
+    beard: full
+  }
+  skin {
+    color: bronze
+    roughness: 0.60
+  }
+  outfit {
+    top: jacket
+    top_color: navy
+    bottom: pants
+    bottom_color: khaki
+    shoes: true
+    shoes_color: dark_brown
+  }
+}
+
+human "Sora" {
+  position: [1.18, 0.08, 0]
+  height: 1.66
+  build: average
+  shoulder_width: -0.05
+  age: 23
+  identity {
+    seed: 88
+    body: compact
+    face: round
+    leg_length: -0.20
+    hip_width: 0.35
+    torso_width: 0.05
+    forehead_height: 0.15
+    nose_bridge: -0.25
+    eye_spacing: 0.25
+  }
+  face {
+    jaw_width: -0.10
+    cheek_depth: 0.45
+    eye_size: 0.82
+    eye_color: blue
+    smile: 0.55
+    brow_raise: 0.18
+  }
+  hair {
+    style: bob
+    volume: 0.68
+    length: 0.55
+    color: blonde
+  }
+  skin {
+    color: warm
+    roughness: 0.64
+  }
+  outfit {
+    top: t_shirt
+    top_color: burgundy
+    bottom: shorts
+    bottom_color: denim
+    shoes: true
+    shoes_color: white
+  }
+}
+
+light {
+  mood: studio
+}
+
+camera {
+  eye: [0.0, 1.32, 3.85]
+  target: [0.0, 1.05, 0.05]
+  fov_y_deg: 36deg
+}

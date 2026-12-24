@@ -1,0 +1,11 @@
+[package]
+name = "rozz-physics"
+version = "1.2.0-preview.1"
+edition = "2021"
+rust-version = "1.90"
+license = "MIT"
+description = "Deterministic Rust rigid-body, collision, and XPBD cloth/hair strand physics engine for RozzModeling"
+
+[dependencies]
+glam = { version = "0.30", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }

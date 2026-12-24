@@ -1,0 +1,14 @@
+[package]
+name = "rozzmodeling-live"
+version = "1.1.0"
+edition = "2021"
+rust-version = "1.90"
+publish = false
+description = "Bounded, opt-in local editor revision and transport domain for RozzModeling"
+
+[dependencies]
+httparse = "=1.10.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+subtle = { version = "=2.6.1", default-features = false }
+tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"] }

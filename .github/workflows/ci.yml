@@ -1,0 +1,44 @@
+name: Verify RozzModeling
+on: [push, pull_request]
+jobs:
+  native:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxext-dev xvfb xauth
+      - name: Check JSON schema generator sync
+        run: python tools/build_schemas.py --check
+      - name: Run Python tools & SDK unit tests
+        run: python -m unittest discover -s tools -p "test_*.py" -v
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --workspace --all-features --all-targets -- -D warnings
+      - run: cargo test --locked --workspace --all-features
+      - run: cargo test --locked --workspace --no-default-features
+      - run: cargo build --locked --release --all-features
+      - name: Check Python SDK against the native CLI (provider mocked)
+        env:
+          ROZZ_TEST_ENGINE: target/release/rozzmodeling${{ runner.os == 'Windows' && '.exe' || '' }}
+        run: python -B -m unittest discover -s tools -p "test_sdk_native.py" -v
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a target/release/rozzmodeling window --smoke-frames 5
+      - if: runner.os == 'Windows'
+        run: |
+          target\release\rozzmodeling.exe --version
+          target\release\rozzmodeling.exe inspect --preset island
+          target\release\rozzmodeling.exe quality --preset studio
+          target\release\rozzmodeling.exe compile --script examples\modeling.rozz --out smoke.commands.json
+          target\release\rozzmodeling.exe render --out smoke.png --width 320 --height 180
+          target\release\rozzmodeling.exe export-animation --preset human --clip walk --out smoke-walk.glb
+          target\release\rozzmodeling.exe simulate-physics --config examples\physics\joints_ragdoll_sim.json --steps 30 --out smoke-phys.scene.json
+          target\release\rozzmodeling.exe play-sim --config examples\runtime\courtyard_quest.json --steps 60 --out smoke-rt.scene.json --events smoke-events.json --audio smoke.wav
+          python -c "import os; print('rozzmodeling.exe bytes:', os.path.getsize('target/release/rozzmodeling.exe'))"

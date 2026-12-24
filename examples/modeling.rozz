@@ -1,0 +1,36 @@
+# Make a workshop's sample board from the default island scene.
+box "Stage" {
+  size: [15m, 16cm, 15m]
+  position: [0, -.08, 0]
+  material { base_color: [.095,.129,.186] roughness: .87 metallic: 0 }
+}
+
+delete "ocean"
+delete "island"
+
+csg "Bored-Block" {
+  position: [-1.75, .81, .05]
+  resolution: 30
+  base { kind: box center: [0,0,0] size: [1.6,1.6,1.6] }
+  operations: [
+    { op: subtract solid { kind: cylinder center: [0,0,0] radius: 46cm height: 2.10m } }
+  ]
+  material { base_color: [.126,.41,.55] roughness: .30 metallic: .12 }
+}
+
+lathe "Glazed-Vase" {
+  position: [.15, 0, -.28]
+  segments: 64
+  profile: [[.42,0],[.49,.14],[.64,.44],[.63,.78],[.45,1.17],[.27,1.48],[.28,1.69],[.35,1.78],[.36,1.85]]
+  material { base_color: [.11,.40,.32] roughness: .26 metallic: .03 }
+}
+
+modified "Brass-Ring" {
+  position: [1.84, .64, .28]
+  source { kind: torus major_radius: .58 minor_radius: .16 segments: 64 tube_segments: 32 }
+  modifiers: [{kind: rotate degrees: [65deg,0,-24deg]}]
+  material { base_color: [.83,.49,.133] roughness: .32 metallic: .90 }
+}
+
+camera { eye: [5.4,4.1,8.4] target: [0,.72,0] fov_y_deg: 35deg }
+light { direction: [-.66,.82,.53] color: [1,.94,.86] intensity: 2.9 }
