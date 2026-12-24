@@ -52,16 +52,6 @@
 ![Общая локация-святилище, объединяющая все ассеты pack_v1 в одном кадре с HDRI, Lumen-lite 32³ GI, стеклом и 32 эфф. сэмплами](docs/showcase/pack-05-grand-showcase-location.png)
 *Все **11 готовых к вставке `.glb`** (`wyvern_dragon_real`, `astrolabe_relic`, `ranger_aria`, `lantern_iron`, `chest_ironbound`, `vase_ceramic`, `book_grimoire`, `sword_relic`, `props_showcase` и др.) собираются кодом и импортируются одной командой MCP `scene_import_glb`. Общая сцена-святилище: `1280×720`, `173 670` тр., `32` эфф. сэмпла/пиксель (`4× MSAA + 8× Halton TAA`), `Lumen-lite 32³ GI` — **`675 мс`** на `Intel(R) UHD Graphics`.*
 
-### Загрузочное окно в стиле Godot (`src/splash.rs`)
-
-![Анимация рукописного появления логотипа RozzModeling при запуске редактора](docs/showcase/splash-screen.gif)
-*Чистый Rust (0 новых зависимостей, `60 FPS`, переменная толщина пера по касательной, светящийся кончик пера, плавный росчерк и полоска загрузки). Пропускается мгновенно по клику / `Esc` / `Space` / `Enter` или через `ROZZ_NO_SPLASH=1` (автоматически отключено для `--smoke-frames`). Раскадровка: [splash-animation-strip.png](docs/showcase/splash-animation-strip.png).*
-
-### Эволюция процедурного Python-скульпта (`01 Sci-Fi Soldier`: `v2 → v3.2`)
-
-![Прогресс процедурной 3D-сборки Sci-Fi Soldier: референс, v2 и v3.2 с полной броней, карбоновым комбинезоном и SMG](docs/showcase/scifi-soldier-v3-progression.png)
-*Честный разбор: в `v2` была масса багов кода (`female_sportsuit01` вырезал ноги из `basemesh`, `hair_spec.zones` передавался списком вместо `dict`, швы/зебра на текстуре). В `v3.2` (`121 540` тр., `52` меша, `32` эфф. сэмпла/пиксель, `533 мс` на Intel UHD) всё исправлено — наплечники, наручи, бёдра, колени, поножи, `1K` потёртая сине-стальная PBR-броня, SMG и портрет [scifi-soldier-v3-portrait.png](docs/showcase/scifi-soldier-v3-portrait.png) выросли на порядок. Одновременно на кадре честно виден потолок Python/`bmesh` по сравнению с ручным ZBrush-скульптом.*
-
 ![Masterpiece Courtyard 1080p: сканы Poly Haven, стекло Beer-Lambert с каустикой, фонарь, блум, wet puddles, Lumen-lite 3D GI и MPFB2 персонаж](docs/showcase/masterpiece-1080p.png)
 *Флагманская сцена (`1920×1080`, `4× MSAA`, `RZIMG1+RZGEO1`, `HDRI PMREM`, `Lumen-lite 32³`, depth-sorted `BLEND` стекло с back-face thickness + Jacobian RGB-каустикой, hardware instancing, CAS-lite sharpening).*
 
@@ -90,58 +80,7 @@
 ![6 базовых эмоций на реальных анатомических FACS-таргетах MakeHuman/MPFB2: neutral, warm, joy, angry, smirk, surprised](docs/showcase/facial-expressions-showcase.png)
 *`tools/mpfb2_generate_human.py` теперь подключает **34 реальных анатомических FACS-таргета CC0** из MPFB2 (брови вверх/вниз/домиком, прищур, ноздри, рот, асимметрия, платизма) с автоматическим `HumanService.refit()` — брови, ресницы, глаза и зубы двигаются вместе с кожей. Доступны пресеты `neutral`, `warm`, `smile`, `joy`, `grin`, `smirk`, `determined`, `grim`, `angry`, `scowl`, `sad`, `weary`, `surprised`, `fear` и прямые веса `expression_units`. (Честная оговорка: на широко открытом рту дефолтные зубы `teeth_base` внутри тёмной полости рта выглядят серовато.)*
 
-### Честный стресс-тест: 8 концепт-референсов vs процедурная 3D-сборка + рендер в RozzModeling GPU
-
-![Сравнение 1/2: Sci-Fi Soldier, Dark Hooded Knight, Emerald Insectoid, Granny Witch on Giant Goose](docs/showcase/comparison-sheet-1.png)
-![Сравнение 2/2: Old Bearded Knight, Toaster-Head Businessman, Forest Bark Dryad, Four-Armed Demon King](docs/showcase/comparison-sheet-2.png)
-*Все 8 моделей собраны **процедурно** (без ручного скульпта в ZBrush и без внешних 3D-сканов персонажей): MPFB2 + оболочки брони из реального меша + процедурные 512² PBR-текстуры (albedo/normal/ORM) → экспорт `.glb` → **рендер в `rozzmodeling.exe --backend gpu --gi-cascade --taa-samples 6` за `219–251 мс` на `Intel(R) UHD Graphics`**. Честная оценка: движок уверенно тянет PBR-материалы, HDRI/GI, реальный отсвет от светящихся сфер (`08 Demon King`), стекло/крылья и тени, но процедурный Python/bmesh-силуэт естественно проще живописного AI-концепт-арта (особенно у маскотов вроде `04 Granny on Goose` и `07 Dryad` с рефракцией стекла на крыльях). Для AAA-ассетов в движок импортируются готовые `.glb` из Blender/Maya/Substance.*
-
-### Архивные / ранние витрины
-
-![Hero Sanctuary: rozz-pbr, 16x анизотропия, bake-sculpt 523K->1.3K, golden_hour PMREM и Lumen-lite 3D GI](docs/showcase/hero-sanctuary.png)
-*Цельная сцена `Hero Sanctuary` (`1024×576`, 4× MSAA, `256²` `rozz-pbr` с `16×` анизотропией + запечённый `523 264 → 1 296` тр. **`512²`** медальон + `golden_hour` 5-mip PMREM + `Lumen-lite 32³` (`1 572` вокс., `770 048` лучей за `46.3 мс`, `512 КиБ` VRAM)): **69.5 мс** загрузка, **41.3 мс** рендер, `205.6 МБ` RSS на встроенной `Intel UHD`.*
-
-| Сравнение PBR: только скаляры (`pbr-before.png`) | Полные карты `rozz-pbr` (`albedo + normal + ORM`) |
-| :---: | :---: |
-| ![Скалярный PBR без текстурных карт](docs/showcase/pbr-before.png) | ![Процедурный PBR с картами нормалей, ORM и albedo](docs/showcase/pbr-after.png) |
-| *Та же геометрия, свет и камера без карт.* | *Генерируются с нуля командой `rozzmodeling gen-pbr` (`160×160`, `brick`, `stone`, `brushed_bronze`, `scales`, `oak`) + **16× анизотропия и mip-цепочки**: **12.5 мс** загрузка (LUT), **22.0 мс** рендер на `Intel UHD` (Vulkan, 4× MSAA), **0** внешних файлов.* |
-
-| Разные люди из одного `.rozz` ([showcase-cast.rozz](examples/showcase-cast.rozz)) | Глобальное освещение `trace-gi` (`wgsl_bvh`, 32 spp) |
-| :---: | :---: |
-| ![3 непохожих студийных персонажа](docs/showcase/cast.png) | ![Studio GI с отражениями и непрямым светом](docs/showcase/studio-gi.png) |
-| *`Elena`, `Marcus`, `Sora` (`960×540`, `126 053` тр., **53.5 мс**): `Charlie Sheen BRDF` на одежде, `4× MSAA A2C` волосы, SDF-подрезка (`shirt`/`jacket`/`t_shirt`, `pants`/`shorts`, ботинки), борода и глаза.* | *`trace-gi --scene examples/studio.scene.json --backend auto --samples 32`: цветной отскок, отражения на золоте и 2-проходный bilateral denoise.* |
-
-| Крупный портрет ([alexander.rozz](examples/alexander.rozz)) | Портрет с `Lumen-lite` 3D GI (`portrait-lumen.png`) |
-| :---: | :---: |
-| ![Портрет с радиальными глазами, перьевыми бровями, губами, щетиной и SDF-воротником](docs/showcase/portrait.png) | ![Портрет со studio.hdr PMREM, радиальными глазами, полными губами и Lumen-lite 3D GI](docs/showcase/portrait-lumen.png) |
-| *640×640, 4× MSAA (**44.8 мс**, `43 437` тр.): `128×128` радиальная радужка + `Clearcoat`, перьевые брови, верхние+нижние ресницы, сатиновые губы, `256×128` щетина, 26 3D-прядей с `4× MSAA alpha-to-coverage` + Kajiya-Kay и `Charlie Sheen` воротник.* | *640×640, `studio.hdr` PMREM + `32×32×32` 3D GI (`49.1 мс`, `512 КиБ` VRAM): **39.6 мс** на `Intel UHD`, мягкие тени кожи, `Clearcoat`-глаза и мягкие пряди волос.* |
-
-| Существо с чешуёй ([creature-showcase.rozz](examples/creature-showcase.rozz)) | Скульпт → Normal/AO бейк (`bake-sculpt`, **404×** легче) |
-| :---: | :---: |
-| ![Dune runner с Taubin-сглаживанием и 3D-Вороной чешуёй](docs/showcase/creature.png) | ![523K скульпт розетки, запечённый на 1 296 тр.](docs/showcase/sculpt-baked.png) |
-| *800×500, **13 644 тр.** (`1→4` сабдив + 3× Taubin + 3D-Вороной чешуя): **42.8 мс** на `Intel UHD`.* | *`523 264 → 1 296` тр., `512×512` `normal + AO + ORM` за **2.54 с**: **14.0 мс** на `Intel UHD`.* |
-
-| Без 3D GI (`studio-hdri.png`, только HDRI PMREM) | **Lumen-lite 3D GI + Reflections (`studio-lumen-gi.png`)** |
-| :---: | :---: |
-| ![Студия только с HDRI PMREM без локального GI](docs/showcase/studio-hdri.png) | ![Студия с локальным 32x32x32 Lumen-lite GI и отражениями стен/потолка](docs/showcase/studio-lumen-gi.png) |
-| *720×405, 5 mip `Rgba16Float` PMREM (без полюсной ряби): **17.0 мс** на `Intel UHD`.* | *`32×32×32` `gi_volume` + `gi_surface_cache` (**512 КиБ VRAM**, `770 048` лучей за **49.8 мс**, `2 937` вокс., без RT-ядер): **36.6 мс** рендер — реальное цветное кровотечение И **зеркальные отражения красной/бирюзовой стен, синей сферы, потолка и пола** (активно и в живом окне редактора, и в MCP-превью).* |
-
-| SDF-скульптура ([sdf-sculpture.rozz](examples/sdf-sculpture.rozz)) | GPU-driven Cluster-LOD (`mega-gpu-cull --render-out`, **523K** тр.) |
-| :---: | :---: |
-| ![Гладкая SDF/CSG-скульптура](docs/showcase/sdf.png) | ![523K скульпт через WGSL compute culling и draw_indexed_indirect](docs/showcase/mega-gpu-indirect.png) |
-| *720×540: `SmoothUnion` Surface Nets + 2 прохода Taubin.* | *`@compute` отбросил **2 624 / 4 088** кластеров прямо на GPU → `draw_indexed_indirect` (`2.79×`, **31.0 мс** полный цикл).* |
-
-| HDRI `.hdr` + 3D Radiance Cascades GI (`--env-hdr --gi-cascade`) | Скульпт → Normal/AO бейк (`bake-sculpt`, **404×** легче) |
-| :---: | :---: |
-| ![Остров с золотым закатом из golden.hdr и 3D GI](docs/showcase/island-hdri-gi.png) | ![523K скульпт розетки, запечённый на 1 296 тр.](docs/showcase/sculpt-baked.png) |
-| *Тёплый горизонт `golden.hdr` (5 mip PMREM) + 4-октавные волны + пена + `32×32×32` 3D GI (`35.3 мс`, `512 КиБ` VRAM): **38.8 мс** GPU-рендер.* | *`523 264 → 1 296` тр., `512×512` `normal + AO + ORM` за **2.54 с**: **14.0 мс** на `Intel UHD`.* |
-
-| Референс-портрет **Eclipse Knight** (`tools/build_eclipse_knight.py`) |
-| :---: |
-| ![Eclipse Knight: 1K наплечник Затмение, 512px PBR-лицо с порами и шрамом, Bokeh DOF, Charlie Sheen и A2C волосы](docs/showcase/eclipse-knight.png) |
-| *`768×960`, **`6.8 МБ`** сцена (`2K / 16 МиБ` разблокированы): **`1024²`** наплечник, **`512²`** лицо (`albedo + pore/scar normal + T-zone ORM`), **`512×256`** `4× MSAA A2C` волосы, `Charlie Sheen`, `Clearcoat`, `Bokeh DOF` и `Lumen-lite 32³`.* |
-
-### Воспроизвести витрину за 2 команды
+### Воспроизвести сцену за 2 команды
 
 ```powershell
 # 1. Студийная сцена с 3 разными персонажами (из чистого .rozz)
