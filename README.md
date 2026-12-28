@@ -4,6 +4,7 @@
 ![Rust](https://img.shields.io/badge/rust-1.90%2B-orange?style=flat-square)
 ![Graphics](https://img.shields.io/badge/GPU-Vulkan%20%7C%20DX12%20%7C%20Metal%20%7C%20wgpu-blueviolet?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
+[![M8ven Score](https://m8ven.ai/badge/mcp/gospodnya24554-rozzmodeling-ctqutx?v=0480d5409988849956dcdb3c6a87abc3)](https://m8ven.ai/mcp/gospodnya24554-rozzmodeling-ctqutx?s=readme)
 
 **English summary:** Lightweight, offline-first **Rust 3D engine & desktop editor** (`wgpu` / Vulkan / DX12 / Metal) featuring PBR rendering, **ray tracing (DXR / Vulkan RT / WGSL BVH)**, **Lumen-lite 32³ 3D global illumination**, GPU-driven virtual geometry (`RZVG`), million-poly sculpting + normal/AO baking, `glTF 2.0` skeletal animation, `XPBD` physics (cloth, joints, ragdoll), capsule character controller (`rozz-runtime`), and AI/MCP automation — running smoothly even on integrated **Intel UHD Graphics**.
 
