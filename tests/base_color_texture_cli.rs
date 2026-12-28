@@ -663,10 +663,10 @@ fn invalid_png_size_or_target_never_makes_a_ready_native_file() {
     bad_crc[start + 4 + idat_bytes] ^= 1;
     let mut trailing = art.clone();
     trailing.push(0);
-    let too_wide = png_bytes(1025, 1, png::ColorType::Rgb, &vec![37; 3075]);
+    let too_wide = png_bytes(8193, 1, png::ColorType::Rgb, &vec![37; 8193 * 3]);
     let grayscale = png_bytes(2, 1, png::ColorType::Grayscale, &[41, 207]);
     let mut oversize = art.clone();
-    oversize.resize(768 * 1024 + 1, 0);
+    oversize.resize(64 * 1024 * 1024 + 1, 0);
     for (bad, expected) in [
         (bad_crc, "invalid_texture"),
         (trailing, "invalid_texture"),
