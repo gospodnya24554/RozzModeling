@@ -35,10 +35,10 @@ mod normal_tests;
 mod paint;
 #[path = "gpu_post.rs"]
 mod post;
-#[path = "gpu_taa.rs"]
-mod taa;
 #[path = "gpu_strip_readback.rs"]
 mod strip_readback;
+#[path = "gpu_taa.rs"]
+mod taa;
 pub(crate) use strip_readback::StripReadback;
 #[cfg(all(feature = "desktop", any(windows, target_os = "linux")))]
 #[path = "gpu_surface.rs"]
@@ -789,7 +789,9 @@ impl PassProgram {
                     immediate_size: 0,
                 })
             });
-        let color_targets = [Some(if is_shadow { BLOCKER_DEPTH } else { COLOR_HDR }.into())];
+        let color_targets = [Some(
+            if is_shadow { BLOCKER_DEPTH } else { COLOR_HDR }.into(),
+        )];
         let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some(vs),
             layout: layout.as_ref(),
@@ -1401,7 +1403,9 @@ impl GpuRenderer {
                 .flags
                 .contains(wgpu::TextureFormatFeatureFlags::FILTERABLE)
         {
-            return Err("GPU adapter does not support renderable filterable Rgba16Float HDR targets".into());
+            return Err(
+                "GPU adapter does not support renderable filterable Rgba16Float HDR targets".into(),
+            );
         }
         let color_caps = hdr_features.flags;
         let depth_caps = adapter.get_texture_format_features(DEPTH).flags;
@@ -1425,7 +1429,10 @@ impl GpuRenderer {
         let normals_supported = can_sample(paint::NORMAL_FORMAT);
         let adapter_limits = adapter.limits();
         let limits = wgpu::Limits {
-            max_texture_dimension_2d: adapter_limits.max_texture_dimension_2d.min(MAX_EDGE).max(4096),
+            max_texture_dimension_2d: adapter_limits
+                .max_texture_dimension_2d
+                .min(MAX_EDGE)
+                .max(4096),
             max_buffer_size: adapter_limits.max_buffer_size.min(MAX_BUFFER).max(64 << 20),
             ..wgpu::Limits::downlevel_webgl2_defaults()
         };

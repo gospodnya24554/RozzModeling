@@ -348,7 +348,11 @@ mod tests {
                     "idempotentHint",
                     "openWorldHint",
                 ] {
-                    assert!(ann[key].is_boolean(), "missing boolean {key} on {}", tool["name"]);
+                    assert!(
+                        ann[key].is_boolean(),
+                        "missing boolean {key} on {}",
+                        tool["name"]
+                    );
                 }
             }
             if modern {

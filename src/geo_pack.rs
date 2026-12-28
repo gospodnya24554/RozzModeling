@@ -100,9 +100,15 @@ fn read_f32(bytes: &[u8], cur: &mut usize) -> Result<f32, String> {
 }
 
 pub fn strip_tangent_placeholders(val: &mut serde_json::Value) {
-    if let Some(objs) = val.get_mut("objects").and_then(serde_json::Value::as_array_mut) {
+    if let Some(objs) = val
+        .get_mut("objects")
+        .and_then(serde_json::Value::as_array_mut)
+    {
         for obj in objs {
-            if let Some(nm) = obj.get_mut("normal_texture").and_then(serde_json::Value::as_object_mut) {
+            if let Some(nm) = obj
+                .get_mut("normal_texture")
+                .and_then(serde_json::Value::as_object_mut)
+            {
                 nm.remove("tangents_f32le");
             }
         }
@@ -115,9 +121,15 @@ pub fn strip_tangent_placeholders(val: &mut serde_json::Value) {
 /// before `Scene::validate()`.
 pub fn prepare_missing_tangents(val: &mut serde_json::Value) {
     const ONE_UNIT_X_B64: &str = "AACAPwAAAAAAAAAAAAAAAA=="; // [1.0f32, 0.0, 0.0, 0.0]
-    if let Some(objs) = val.get_mut("objects").and_then(serde_json::Value::as_array_mut) {
+    if let Some(objs) = val
+        .get_mut("objects")
+        .and_then(serde_json::Value::as_array_mut)
+    {
         for obj in objs {
-            if let Some(nm) = obj.get_mut("normal_texture").and_then(serde_json::Value::as_object_mut) {
+            if let Some(nm) = obj
+                .get_mut("normal_texture")
+                .and_then(serde_json::Value::as_object_mut)
+            {
                 if !nm.contains_key("tangents_f32le") {
                     nm.insert(
                         "tangents_f32le".to_string(),

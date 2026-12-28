@@ -7,12 +7,17 @@ const MAGIC: &[u8; 8] = b"RZIMG1\0\0";
 
 pub fn write_pack(path: &Path, images: &[Image]) -> Result<u64, String> {
     if images.len() > MAX_IMAGES {
-        return Err(format!("image count {} exceeds max {MAX_IMAGES}", images.len()));
+        return Err(format!(
+            "image count {} exceeds max {MAX_IMAGES}",
+            images.len()
+        ));
     }
     let header_len = 8 + 4 + images.len() * 16;
     let total_payload: usize = images.iter().map(|i| i.bytes().len()).sum();
     if total_payload > MAX_BYTES {
-        return Err(format!("payload {total_payload} exceeds budget {MAX_BYTES}"));
+        return Err(format!(
+            "payload {total_payload} exceeds budget {MAX_BYTES}"
+        ));
     }
     let mut out = Vec::with_capacity(header_len + total_payload);
     out.extend_from_slice(MAGIC);

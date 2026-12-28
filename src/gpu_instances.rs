@@ -108,7 +108,12 @@ impl InstPlan {
                     InstVertex {
                         pos: (v.position - pivot).to_array(),
                         nrm: n.to_array(),
-                        uv: m.uv.get(idx).copied().unwrap_or(glam::Vec2::ZERO).to_array(),
+                        uv: m
+                            .uv
+                            .get(idx)
+                            .copied()
+                            .unwrap_or(glam::Vec2::ZERO)
+                            .to_array(),
                         tangent: tan.to_array(),
                     }
                 })

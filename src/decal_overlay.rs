@@ -102,7 +102,11 @@ impl DecalOpts {
         if !self.opacity.is_finite() || !(0.0..=1.0).contains(&self.opacity) {
             return Err("opacity must be in [0, 1]".into());
         }
-        if self.tint.iter().any(|c| !c.is_finite() || !(0.0..=2.0).contains(c)) {
+        if self
+            .tint
+            .iter()
+            .any(|c| !c.is_finite() || !(0.0..=2.0).contains(c))
+        {
             return Err("tint channels must be finite numbers in [0, 2]".into());
         }
         if !self.roughness_shift.is_finite() || !(-0.5..=0.5).contains(&self.roughness_shift) {
@@ -156,7 +160,10 @@ struct RgbaBuf {
 
 fn decode_png_rgba8(bytes: &[u8], label: &str) -> Result<RgbaBuf, String> {
     if bytes.len() > MAX_DECAL_BYTES {
-        return Err(format!("{label} PNG exceeds {} MiB", MAX_DECAL_BYTES / (1024 * 1024)));
+        return Err(format!(
+            "{label} PNG exceeds {} MiB",
+            MAX_DECAL_BYTES / (1024 * 1024)
+        ));
     }
     let mut decoder = png::Decoder::new(Cursor::new(bytes));
     decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
@@ -166,7 +173,9 @@ fn decode_png_rgba8(bytes: &[u8], label: &str) -> Result<RgbaBuf, String> {
     let info = reader.info();
     let (w, h) = (info.width, info.height);
     if w == 0 || h == 0 || w > MAX_TEX_EDGE || h > MAX_TEX_EDGE {
-        return Err(format!("{label} PNG dimensions {w}x{h} outside 1..={MAX_TEX_EDGE}"));
+        return Err(format!(
+            "{label} PNG dimensions {w}x{h} outside 1..={MAX_TEX_EDGE}"
+        ));
     }
     let out_size = reader.output_buffer_size();
     let mut raw = vec![0u8; out_size];
@@ -302,7 +311,11 @@ fn apply_white_to_alpha(sample: &mut [f32; 4], threshold: f32) {
     let luma = 0.2126 * sample[0] + 0.7152 * sample[1] + 0.0722 * sample[2];
     let max_c = sample[0].max(sample[1]).max(sample[2]);
     let min_c = sample[0].min(sample[1]).min(sample[2]);
-    let sat = if max_c > 1e-4 { (max_c - min_c) / max_c } else { 0.0 };
+    let sat = if max_c > 1e-4 {
+        (max_c - min_c) / max_c
+    } else {
+        0.0
+    };
     // Pure white / pale gray paper fades smoothly to zero alpha while saturated
     // or dark ink strokes remain crisp.
     let whiteness = luma * (1.0 - sat * 0.75);
@@ -331,7 +344,8 @@ fn composite_into(
     let min_x = (((opts.u - extent) * bw).floor() as i32 - 2).max(0) as u32;
     let max_x = (((opts.u + extent) * bw).ceil() as i32 + 2).min(base.w as i32) as u32;
     let min_y = (((opts.v - extent * (bw / bh.max(1.0))) * bh).floor() as i32 - 2).max(0) as u32;
-    let max_y = (((opts.v + extent * (bw / bh.max(1.0))) * bh).ceil() as i32 + 2).min(base.h as i32) as u32;
+    let max_y =
+        (((opts.v + extent * (bw / bh.max(1.0))) * bh).ceil() as i32 + 2).min(base.h as i32) as u32;
 
     let mut mr = mr_opt;
     let mut touched = 0usize;
@@ -375,7 +389,8 @@ fn composite_into(
                     BlendMode::Screen => 1.0 - (1.0 - b_lin) * (1.0 - d_lin),
                 };
                 let out_lin = b_lin * (1.0 - a) + blended * a;
-                base.data[idx + ch] = (linear_to_srgb(out_lin) * 255.0).round().clamp(0.0, 255.0) as u8;
+                base.data[idx + ch] =
+                    (linear_to_srgb(out_lin) * 255.0).round().clamp(0.0, 255.0) as u8;
             }
 
             if do_mr {
@@ -419,7 +434,12 @@ pub fn apply_decal_to_scene(
         .iter()
         .position(|o| o.id == opts.object_id)
         .ok_or_else(|| {
-            let ids: Vec<&str> = scene.objects.iter().take(12).map(|o| o.id.as_str()).collect();
+            let ids: Vec<&str> = scene
+                .objects
+                .iter()
+                .take(12)
+                .map(|o| o.id.as_str())
+                .collect();
             format!(
                 "object '{}' not found in scene (available: {})",
                 opts.object_id,
@@ -435,27 +455,36 @@ pub fn apply_decal_to_scene(
     }
 
     let mut created_base_texture = false;
-    let (mut base, existing_binding) = if let Some(binding) = scene.objects[obj_idx].base_color_texture {
-        let img = scene
-            .images
-            .get(binding.image)
-            .ok_or_else(|| "object base_color_texture points to missing image slot".to_owned())?;
-        (decode_png_rgba8(img.bytes(), "base_color")?, Some(binding))
-    } else {
-        created_base_texture = true;
-        let c = scene.objects[obj_idx].material.base_color;
-        let px = [
-            linear_to_srgb_u8(c.x),
-            linear_to_srgb_u8(c.y),
-            linear_to_srgb_u8(c.z),
-            255u8,
-        ];
-        let size = 512u32;
-        let data = px.repeat((size * size) as usize);
-        (RgbaBuf { w: size, h: size, data }, None)
-    };
+    let (mut base, existing_binding) =
+        if let Some(binding) = scene.objects[obj_idx].base_color_texture {
+            let img = scene.images.get(binding.image).ok_or_else(|| {
+                "object base_color_texture points to missing image slot".to_owned()
+            })?;
+            (decode_png_rgba8(img.bytes(), "base_color")?, Some(binding))
+        } else {
+            created_base_texture = true;
+            let c = scene.objects[obj_idx].material.base_color;
+            let px = [
+                linear_to_srgb_u8(c.x),
+                linear_to_srgb_u8(c.y),
+                linear_to_srgb_u8(c.z),
+                255u8,
+            ];
+            let size = 512u32;
+            let data = px.repeat((size * size) as usize);
+            (
+                RgbaBuf {
+                    w: size,
+                    h: size,
+                    data,
+                },
+                None,
+            )
+        };
 
-    let mr_slot = scene.objects[obj_idx].metallic_roughness_texture.map(|m| m.image);
+    let mr_slot = scene.objects[obj_idx]
+        .metallic_roughness_texture
+        .map(|m| m.image);
     let mut mr_buf = if let (Some(slot), true) = (mr_slot, opts.roughness_shift.abs() > 1e-4) {
         let img = scene
             .images
@@ -477,12 +506,17 @@ pub fn apply_decal_to_scene(
         let shared = scene.objects.iter().enumerate().any(|(i, o)| {
             i != obj_idx
                 && (o.base_color_texture.is_some_and(|x| x.image == b.image)
-                    || o.metallic_roughness_texture.is_some_and(|x| x.image == b.image)
-                    || o.normal_texture.as_ref().is_some_and(|x| x.image == b.image))
+                    || o.metallic_roughness_texture
+                        .is_some_and(|x| x.image == b.image)
+                    || o.normal_texture
+                        .as_ref()
+                        .is_some_and(|x| x.image == b.image))
         });
         if shared {
             if scene.images.len() >= MAX_IMAGES {
-                return Err(format!("scene image budget exceeded ({MAX_IMAGES} images max)"));
+                return Err(format!(
+                    "scene image budget exceeded ({MAX_IMAGES} images max)"
+                ));
             }
             let slot = scene.images.len();
             scene.images.push(new_image);
@@ -493,7 +527,9 @@ pub fn apply_decal_to_scene(
         }
     } else {
         if scene.images.len() >= MAX_IMAGES {
-            return Err(format!("scene image budget exceeded ({MAX_IMAGES} images max)"));
+            return Err(format!(
+                "scene image budget exceeded ({MAX_IMAGES} images max)"
+            ));
         }
         let slot = scene.images.len();
         scene.images.push(new_image);
@@ -526,12 +562,15 @@ pub fn apply_decal_to_scene(
             let shared_mr = scene.objects.iter().enumerate().any(|(i, o)| {
                 i != obj_idx
                     && (o.base_color_texture.is_some_and(|x| x.image == slot)
-                        || o.metallic_roughness_texture.is_some_and(|x| x.image == slot)
+                        || o.metallic_roughness_texture
+                            .is_some_and(|x| x.image == slot)
                         || o.normal_texture.as_ref().is_some_and(|x| x.image == slot))
             });
             if shared_mr {
                 if scene.images.len() >= MAX_IMAGES {
-                    return Err(format!("scene image budget exceeded ({MAX_IMAGES} images max)"));
+                    return Err(format!(
+                        "scene image budget exceeded ({MAX_IMAGES} images max)"
+                    ));
                 }
                 let next_slot = scene.images.len();
                 scene.images.push(new_mr);
@@ -616,28 +655,44 @@ pub fn run_cli(args: &[String]) -> Option<Result<String, crate::scene::SceneErro
             }
             "--scale" => {
                 let Some(v) = next(i).and_then(|s| s.parse::<f32>().ok()) else {
-                    return Some(Err(err("usage", "--scale", "expected float in 0.005..=4".into())));
+                    return Some(Err(err(
+                        "usage",
+                        "--scale",
+                        "expected float in 0.005..=4".into(),
+                    )));
                 };
                 opts.scale = v;
                 i += 2;
             }
             "--rot" | "--rotation-deg" => {
                 let Some(v) = next(i).and_then(|s| s.parse::<f32>().ok()) else {
-                    return Some(Err(err("usage", "--rot", "expected degrees in -180..=180".into())));
+                    return Some(Err(err(
+                        "usage",
+                        "--rot",
+                        "expected degrees in -180..=180".into(),
+                    )));
                 };
                 opts.rotation_deg = v;
                 i += 2;
             }
             "--opacity" => {
                 let Some(v) = next(i).and_then(|s| s.parse::<f32>().ok()) else {
-                    return Some(Err(err("usage", "--opacity", "expected float in 0..=1".into())));
+                    return Some(Err(err(
+                        "usage",
+                        "--opacity",
+                        "expected float in 0..=1".into(),
+                    )));
                 };
                 opts.opacity = v;
                 i += 2;
             }
             "--blend" => {
                 let Some(v) = next(i) else {
-                    return Some(Err(err("usage", "--blend", "expected normal|multiply|screen".into())));
+                    return Some(Err(err(
+                        "usage",
+                        "--blend",
+                        "expected normal|multiply|screen".into(),
+                    )));
                 };
                 match BlendMode::parse(v) {
                     Ok(m) => opts.blend = m,
@@ -649,16 +704,27 @@ pub fn run_cli(args: &[String]) -> Option<Result<String, crate::scene::SceneErro
                 let Some(raw) = next(i) else {
                     return Some(Err(err("usage", "--tint", "expected R,G,B".into())));
                 };
-                let parts: Vec<f32> = raw.split(',').filter_map(|p| p.trim().parse().ok()).collect();
+                let parts: Vec<f32> = raw
+                    .split(',')
+                    .filter_map(|p| p.trim().parse().ok())
+                    .collect();
                 if parts.len() != 3 {
-                    return Some(Err(err("usage", "--tint", "expected 3 comma-separated floats R,G,B".into())));
+                    return Some(Err(err(
+                        "usage",
+                        "--tint",
+                        "expected 3 comma-separated floats R,G,B".into(),
+                    )));
                 }
                 opts.tint = [parts[0], parts[1], parts[2]];
                 i += 2;
             }
             "--roughness-shift" => {
                 let Some(v) = next(i).and_then(|s| s.parse::<f32>().ok()) else {
-                    return Some(Err(err("usage", "--roughness-shift", "expected float in -0.5..=0.5".into())));
+                    return Some(Err(err(
+                        "usage",
+                        "--roughness-shift",
+                        "expected float in -0.5..=0.5".into(),
+                    )));
                 };
                 opts.roughness_shift = v;
                 i += 2;
@@ -669,7 +735,11 @@ pub fn run_cli(args: &[String]) -> Option<Result<String, crate::scene::SceneErro
             }
             "--white-threshold" => {
                 let Some(v) = next(i).and_then(|s| s.parse::<f32>().ok()) else {
-                    return Some(Err(err("usage", "--white-threshold", "expected float in 0.1..=0.99".into())));
+                    return Some(Err(err(
+                        "usage",
+                        "--white-threshold",
+                        "expected float in 0.1..=0.99".into(),
+                    )));
                 };
                 opts.white_threshold = v;
                 i += 2;
@@ -691,7 +761,8 @@ pub fn run_cli(args: &[String]) -> Option<Result<String, crate::scene::SceneErro
         )));
     };
     Some((|| {
-        let text = fs::read_to_string(scene_p).map_err(|e| err("input_io", scene_p, e.to_string()))?;
+        let text =
+            fs::read_to_string(scene_p).map_err(|e| err("input_io", scene_p, e.to_string()))?;
         let mut scene = Scene::parse(&text)?;
         let decal_bytes = fs::read(decal_p).map_err(|e| err("input_io", decal_p, e.to_string()))?;
         let report = apply_decal_to_scene(&mut scene, &opts, &decal_bytes)

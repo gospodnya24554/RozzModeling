@@ -193,21 +193,96 @@ const FLOURISH: &[Pt] = &[
 ];
 
 const STROKES: &[Stroke] = &[
-    Stroke { pts: R_STEM, weight: 1.15, len_scale: 1.0, is_dot: false },
-    Stroke { pts: R_BOWL_LEG, weight: 1.08, len_scale: 1.0, is_dot: false },
-    Stroke { pts: O1, weight: 1.00, len_scale: 1.0, is_dot: false },
-    Stroke { pts: Z1, weight: 0.96, len_scale: 1.0, is_dot: false },
-    Stroke { pts: Z2, weight: 0.96, len_scale: 1.0, is_dot: false },
-    Stroke { pts: M_STROKE, weight: 1.12, len_scale: 1.0, is_dot: false },
-    Stroke { pts: O2, weight: 1.00, len_scale: 1.0, is_dot: false },
-    Stroke { pts: D_BOWL, weight: 1.02, len_scale: 1.0, is_dot: false },
-    Stroke { pts: E_STROKE, weight: 0.98, len_scale: 1.0, is_dot: false },
-    Stroke { pts: L_STROKE, weight: 1.02, len_scale: 1.0, is_dot: false },
-    Stroke { pts: I_STEM, weight: 0.98, len_scale: 1.0, is_dot: false },
-    Stroke { pts: I_DOT, weight: 1.35, len_scale: 0.35, is_dot: true },
-    Stroke { pts: N_STROKE, weight: 1.00, len_scale: 1.0, is_dot: false },
-    Stroke { pts: G_STROKE, weight: 1.02, len_scale: 1.0, is_dot: false },
-    Stroke { pts: FLOURISH, weight: 0.62, len_scale: 0.85, is_dot: false },
+    Stroke {
+        pts: R_STEM,
+        weight: 1.15,
+        len_scale: 1.0,
+        is_dot: false,
+    },
+    Stroke {
+        pts: R_BOWL_LEG,
+        weight: 1.08,
+        len_scale: 1.0,
+        is_dot: false,
+    },
+    Stroke {
+        pts: O1,
+        weight: 1.00,
+        len_scale: 1.0,
+        is_dot: false,
+    },
+    Stroke {
+        pts: Z1,
+        weight: 0.96,
+        len_scale: 1.0,
+        is_dot: false,
+    },
+    Stroke {
+        pts: Z2,
+        weight: 0.96,
+        len_scale: 1.0,
+        is_dot: false,
+    },
+    Stroke {
+        pts: M_STROKE,
+        weight: 1.12,
+        len_scale: 1.0,
+        is_dot: false,
+    },
+    Stroke {
+        pts: O2,
+        weight: 1.00,
+        len_scale: 1.0,
+        is_dot: false,
+    },
+    Stroke {
+        pts: D_BOWL,
+        weight: 1.02,
+        len_scale: 1.0,
+        is_dot: false,
+    },
+    Stroke {
+        pts: E_STROKE,
+        weight: 0.98,
+        len_scale: 1.0,
+        is_dot: false,
+    },
+    Stroke {
+        pts: L_STROKE,
+        weight: 1.02,
+        len_scale: 1.0,
+        is_dot: false,
+    },
+    Stroke {
+        pts: I_STEM,
+        weight: 0.98,
+        len_scale: 1.0,
+        is_dot: false,
+    },
+    Stroke {
+        pts: I_DOT,
+        weight: 1.35,
+        len_scale: 0.35,
+        is_dot: true,
+    },
+    Stroke {
+        pts: N_STROKE,
+        weight: 1.00,
+        len_scale: 1.0,
+        is_dot: false,
+    },
+    Stroke {
+        pts: G_STROKE,
+        weight: 1.02,
+        len_scale: 1.0,
+        is_dot: false,
+    },
+    Stroke {
+        pts: FLOURISH,
+        weight: 0.62,
+        len_scale: 0.85,
+        is_dot: false,
+    },
 ];
 
 #[derive(Clone, Copy)]
@@ -258,8 +333,16 @@ fn build_samples() -> (Vec<Vec<Sample>>, f32) {
                 let p0 = if seg == 0 { st.pts[0] } else { st.pts[seg - 1] };
                 let p1 = st.pts[seg];
                 let p2 = st.pts[seg + 1];
-                let p3 = if seg + 2 >= n { st.pts[n - 1] } else { st.pts[seg + 2] };
-                let end_k = if seg == n - 2 { steps_per_seg + 1 } else { steps_per_seg };
+                let p3 = if seg + 2 >= n {
+                    st.pts[n - 1]
+                } else {
+                    st.pts[seg + 2]
+                };
+                let end_k = if seg == n - 2 {
+                    steps_per_seg + 1
+                } else {
+                    steps_per_seg
+                };
                 for k in 0..end_k {
                     let t = k as f32 / steps_per_seg as f32;
                     let q = catmull_rom(p0, p1, p2, p3, t);
@@ -294,7 +377,11 @@ fn build_samples() -> (Vec<Vec<Sample>>, f32) {
                 dist: total + local_d * st.len_scale,
             });
         }
-        total += if st.is_dot { 0.34 } else { local_d * st.len_scale + 0.16 };
+        total += if st.is_dot {
+            0.34
+        } else {
+            local_d * st.len_scale + 0.16
+        };
         strokes_out.push(out);
     }
     (strokes_out, total.max(1.0))
@@ -389,22 +476,54 @@ fn draw_aa_capsule(
 
 fn glyph_5x7(ch: char) -> [u8; 7] {
     match ch {
-        '3' => [0b01110, 0b10001, 0b00001, 0b00110, 0b00001, 0b10001, 0b01110],
-        'D' => [0b11110, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b11110],
-        'E' => [0b11111, 0b10000, 0b10000, 0b11110, 0b10000, 0b10000, 0b11111],
-        'N' => [0b10001, 0b11001, 0b10101, 0b10011, 0b10001, 0b10001, 0b10001],
-        'G' => [0b01110, 0b10001, 0b10000, 0b10111, 0b10001, 0b10001, 0b01110],
-        'I' => [0b01110, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110],
-        '1' => [0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110],
-        '2' => [0b01110, 0b10001, 0b00001, 0b00110, 0b01000, 0b10000, 0b11111],
-        '0' => [0b01110, 0b10011, 0b10101, 0b10101, 0b11001, 0b10001, 0b01110],
-        '.' => [0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b01100, 0b01100],
-        '•' => [0b00000, 0b00000, 0b00100, 0b01110, 0b00100, 0b00000, 0b00000],
+        '3' => [
+            0b01110, 0b10001, 0b00001, 0b00110, 0b00001, 0b10001, 0b01110,
+        ],
+        'D' => [
+            0b11110, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b11110,
+        ],
+        'E' => [
+            0b11111, 0b10000, 0b10000, 0b11110, 0b10000, 0b10000, 0b11111,
+        ],
+        'N' => [
+            0b10001, 0b11001, 0b10101, 0b10011, 0b10001, 0b10001, 0b10001,
+        ],
+        'G' => [
+            0b01110, 0b10001, 0b10000, 0b10111, 0b10001, 0b10001, 0b01110,
+        ],
+        'I' => [
+            0b01110, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110,
+        ],
+        '1' => [
+            0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110,
+        ],
+        '2' => [
+            0b01110, 0b10001, 0b00001, 0b00110, 0b01000, 0b10000, 0b11111,
+        ],
+        '0' => [
+            0b01110, 0b10011, 0b10101, 0b10101, 0b11001, 0b10001, 0b01110,
+        ],
+        '.' => [
+            0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b01100, 0b01100,
+        ],
+        '•' => [
+            0b00000, 0b00000, 0b00100, 0b01110, 0b00100, 0b00000, 0b00000,
+        ],
         _ => [0; 7],
     }
 }
 
-fn draw_tracked_text(buf: &mut [u32], w: usize, h: usize, text: &str, cy: usize, scale: usize, tracking: usize, col: (f32, f32, f32), alpha: f32) {
+fn draw_tracked_text(
+    buf: &mut [u32],
+    w: usize,
+    h: usize,
+    text: &str,
+    cy: usize,
+    scale: usize,
+    tracking: usize,
+    col: (f32, f32, f32),
+    alpha: f32,
+) {
     if alpha <= 0.005 {
         return;
     }
@@ -565,7 +684,13 @@ pub fn render_frame(buf: &mut Vec<u32>, w: usize, h: usize, progress: f32) {
             let px = bx0 + dx;
             if dx < fill_w {
                 let u = dx as f32 / bar_w.max(1) as f32;
-                blend_px(&mut buf[row + px], lerp(0.24, 0.62, u), lerp(0.65, 0.88, u), 1.0, 0.92 * fade_out);
+                blend_px(
+                    &mut buf[row + px],
+                    lerp(0.24, 0.62, u),
+                    lerp(0.65, 0.88, u),
+                    1.0,
+                    0.92 * fade_out,
+                );
             } else {
                 blend_px(&mut buf[row + px], 0.16, 0.20, 0.28, 0.55 * fade_out);
             }
@@ -628,7 +753,10 @@ mod tests {
         assert_eq!(buf.len(), w * h);
         // Ensure bright calligraphic ink actually drew onto the frame!
         let bright = buf.iter().filter(|&&c| ((c >> 16) & 0xff) > 160).count();
-        assert!(bright > 1500, "expected bright handwritten ink pixels, got {bright}");
+        assert!(
+            bright > 1500,
+            "expected bright handwritten ink pixels, got {bright}"
+        );
 
         if let Ok(dir) = std::env::var("ROZZ_SPLASH_DUMP") {
             let out = std::path::PathBuf::from(dir);

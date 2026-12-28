@@ -66,7 +66,12 @@ impl Default for GameWorld {
 }
 
 impl GameWorld {
-    fn log_event(&mut self, kind: impl Into<String>, source: impl Into<String>, detail: impl Into<String>) {
+    fn log_event(
+        &mut self,
+        kind: impl Into<String>,
+        source: impl Into<String>,
+        detail: impl Into<String>,
+    ) {
         self.event_log.push(GameEvent {
             time_s: self.time_s,
             kind: kind.into(),
@@ -213,7 +218,10 @@ impl GameWorld {
             let d = b.position - p_center;
             let horiz = Vec3::new(d.x, 0.0, d.z);
             let min_d = self.player.radius + r_b;
-            if d.y.abs() < self.player.height * 0.6 && horiz.length() < min_d && horiz.length() > 1e-4 {
+            if d.y.abs() < self.player.height * 0.6
+                && horiz.length() < min_d
+                && horiz.length() > 1e-4
+            {
                 let n = horiz.normalize();
                 let push = (min_d - horiz.length()).max(0.0);
                 b.position += n * push;
@@ -293,7 +301,11 @@ impl GameWorld {
         }
 
         for (pid, pts) in &picked {
-            self.log_event("pickup", pid.clone(), format!("+{pts} (score={})", self.score));
+            self.log_event(
+                "pickup",
+                pid.clone(),
+                format!("+{pts} (score={})", self.score),
+            );
             self.log_sfx("pickup", 0.90);
         }
         for tid in &entered {
@@ -353,7 +365,11 @@ mod tests {
         for _ in 0..45 {
             cc.step(1.0 / 60.0, fwd, 0.0, &wall);
         }
-        assert!(cc.position.z > -1.25 + cc.radius - 0.05, "player clipped through wall: {}", cc.position.z);
+        assert!(
+            cc.position.z > -1.25 + cc.radius - 0.05,
+            "player clipped through wall: {}",
+            cc.position.z
+        );
 
         let jump = InputFrame {
             jump: true,
@@ -365,7 +381,11 @@ mod tests {
         for _ in 0..15 {
             cc.step(1.0 / 60.0, InputFrame::default(), 0.0, &wall);
         }
-        assert!(cc.position.y > 0.25, "jump height too low: {}", cc.position.y);
+        assert!(
+            cc.position.y > 0.25,
+            "jump height too low: {}",
+            cc.position.y
+        );
     }
 
     #[test]
@@ -385,11 +405,15 @@ mod tests {
             box_half_extents: Some(Vec3::splat(0.5)),
             sphere_radius: None,
         });
-        let hit = w.raycast(Vec3::new(0.0, 0.5, 0.0), Vec3::NEG_Z, 10.0).unwrap();
+        let hit = w
+            .raycast(Vec3::new(0.0, 0.5, 0.0), Vec3::NEG_Z, 10.0)
+            .unwrap();
         assert_eq!(hit.id, "crate_near");
         assert!((hit.distance - 1.5).abs() < 1e-4);
 
-        let g = w.raycast(Vec3::new(5.0, 2.0, 0.0), Vec3::NEG_Y, 10.0).unwrap();
+        let g = w
+            .raycast(Vec3::new(5.0, 2.0, 0.0), Vec3::NEG_Y, 10.0)
+            .unwrap();
         assert_eq!(g.id, "ground");
         assert!((g.distance - 2.0).abs() < 1e-4);
     }
@@ -463,7 +487,11 @@ mod tests {
             w.fixed_step(1.0 / 60.0, run);
         }
         assert_eq!(w.score, 100, "pickup not collected");
-        assert_eq!(w.flags.get("door_opened"), Some(&true), "trigger rule did not fire");
+        assert_eq!(
+            w.flags.get("door_opened"),
+            Some(&true),
+            "trigger rule did not fire"
+        );
         assert!(w.sfx_log.iter().any(|s| s.cue == "pickup"));
         assert!(w.sfx_log.iter().any(|s| s.cue == "door_creak"));
 

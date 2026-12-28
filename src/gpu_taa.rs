@@ -162,10 +162,7 @@ impl RealTimeTaa {
     }
 
     fn ensure_history(&mut self, device: &wgpu::Device, size: [u32; 2]) -> &mut TaaHistory {
-        let needs_new = self
-            .history
-            .as_ref()
-            .is_none_or(|h| h.size != size);
+        let needs_new = self.history.as_ref().is_none_or(|h| h.size != size);
         if needs_new {
             let make = |lbl: &str| {
                 device

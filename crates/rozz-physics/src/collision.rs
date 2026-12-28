@@ -132,11 +132,20 @@ pub fn sphere_box(
         let dy = bh.y - local.y.abs();
         let dz = bh.z - local.z.abs();
         if dx <= dy && dx <= dz {
-            (Vec3::new(local.x.signum().max(0.0) * 2.0 - 1.0, 0.0, 0.0), dx + sr)
+            (
+                Vec3::new(local.x.signum().max(0.0) * 2.0 - 1.0, 0.0, 0.0),
+                dx + sr,
+            )
         } else if dy <= dz {
-            (Vec3::new(0.0, local.y.signum().max(0.0) * 2.0 - 1.0, 0.0), dy + sr)
+            (
+                Vec3::new(0.0, local.y.signum().max(0.0) * 2.0 - 1.0, 0.0),
+                dy + sr,
+            )
         } else {
-            (Vec3::new(0.0, 0.0, local.z.signum().max(0.0) * 2.0 - 1.0), dz + sr)
+            (
+                Vec3::new(0.0, 0.0, local.z.signum().max(0.0) * 2.0 - 1.0),
+                dz + sr,
+            )
         }
     };
     let normal = (bq * local_n).normalize_or(Vec3::Y);

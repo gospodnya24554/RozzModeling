@@ -262,7 +262,8 @@ mod tests {
             rest_len: rest,
             stiffness: 0.98,
         });
-        let mut pivot = RigidBody::dynamic("pivot", BodyShape::Sphere { radius: 0.05 }, anchor, 0.0);
+        let mut pivot =
+            RigidBody::dynamic("pivot", BodyShape::Sphere { radius: 0.05 }, anchor, 0.0);
         pivot.mass = 0.0;
         w.bodies.push(pivot);
 
@@ -284,6 +285,9 @@ mod tests {
         }
         let head_torso = (w.bodies[ids[2]].position - w.bodies[ids[1]].position).length();
         assert!(head_torso < 0.55, "ragdoll head detached: {head_torso}");
-        assert!(w.bodies[ids[0]].position.y > -0.05, "ragdoll fell through ground");
+        assert!(
+            w.bodies[ids[0]].position.y > -0.05,
+            "ragdoll fell through ground"
+        );
     }
 }

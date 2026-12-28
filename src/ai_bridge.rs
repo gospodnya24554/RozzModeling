@@ -179,7 +179,9 @@ fn read_f32_vec(doc: &Value, bin: &[u8], acc_idx: usize, k: usize) -> Option<Vec
         return None;
     }
     let count = acc.get("count")?.as_u64()? as usize;
-    let bv = doc.get("bufferViews")?.get(acc.get("bufferView")?.as_u64()? as usize)?;
+    let bv = doc
+        .get("bufferViews")?
+        .get(acc.get("bufferView")?.as_u64()? as usize)?;
     let base = bv.get("byteOffset").and_then(Value::as_u64).unwrap_or(0) as usize
         + acc.get("byteOffset").and_then(Value::as_u64).unwrap_or(0) as usize;
     let item_bytes = k * 4;
@@ -207,7 +209,9 @@ fn read_indices_u32(doc: &Value, bin: &[u8], acc_idx: usize) -> Option<Vec<u32>>
     let acc = doc.get("accessors")?.get(acc_idx)?;
     let comp = acc.get("componentType")?.as_u64()?;
     let count = acc.get("count")?.as_u64()? as usize;
-    let bv = doc.get("bufferViews")?.get(acc.get("bufferView")?.as_u64()? as usize)?;
+    let bv = doc
+        .get("bufferViews")?
+        .get(acc.get("bufferView")?.as_u64()? as usize)?;
     let base = bv.get("byteOffset").and_then(Value::as_u64).unwrap_or(0) as usize
         + acc.get("byteOffset").and_then(Value::as_u64).unwrap_or(0) as usize;
     let mut out = Vec::with_capacity(count);
@@ -243,7 +247,11 @@ fn ensure_normal_tangents(
         for (mi, mesh) in meshes.iter().enumerate() {
             if let Some(prims) = mesh.get("primitives").and_then(Value::as_array) {
                 for (pi, prim) in prims.iter().enumerate() {
-                    let Some(mat_idx) = prim.get("material").and_then(Value::as_u64).map(|v| v as usize) else {
+                    let Some(mat_idx) = prim
+                        .get("material")
+                        .and_then(Value::as_u64)
+                        .map(|v| v as usize)
+                    else {
                         continue;
                     };
                     if !normal_mats.contains(&mat_idx) {
@@ -253,10 +261,21 @@ fn ensure_normal_tangents(
                         continue;
                     };
                     let (Some(p_i), Some(n_i), Some(u_i), Some(ix_i)) = (
-                        attrs.get("POSITION").and_then(Value::as_u64).map(|v| v as usize),
-                        attrs.get("NORMAL").and_then(Value::as_u64).map(|v| v as usize),
-                        attrs.get("TEXCOORD_0").and_then(Value::as_u64).map(|v| v as usize),
-                        prim.get("indices").and_then(Value::as_u64).map(|v| v as usize),
+                        attrs
+                            .get("POSITION")
+                            .and_then(Value::as_u64)
+                            .map(|v| v as usize),
+                        attrs
+                            .get("NORMAL")
+                            .and_then(Value::as_u64)
+                            .map(|v| v as usize),
+                        attrs
+                            .get("TEXCOORD_0")
+                            .and_then(Value::as_u64)
+                            .map(|v| v as usize),
+                        prim.get("indices")
+                            .and_then(Value::as_u64)
+                            .map(|v| v as usize),
                     ) else {
                         continue;
                     };
@@ -271,9 +290,16 @@ fn ensure_normal_tangents(
                         })
                         .unwrap_or(false);
                     let needs_regen = normal_needs_fix
-                        || match attrs.get("TANGENT").and_then(Value::as_u64).map(|v| v as usize) {
+                        || match attrs
+                            .get("TANGENT")
+                            .and_then(Value::as_u64)
+                            .map(|v| v as usize)
+                        {
                             None => true,
-                            Some(ti) => match (read_f32_vec(doc, bin, n_i, 3), read_f32_vec(doc, bin, ti, 4)) {
+                            Some(ti) => match (
+                                read_f32_vec(doc, bin, n_i, 3),
+                                read_f32_vec(doc, bin, ti, 4),
+                            ) {
                                 (Some(nv), Some(tv)) if nv.len() == tv.len() && !tv.is_empty() => {
                                     let first_w = tv[0][3];
                                     nv.iter().zip(tv.iter()).any(|(nr, tr)| {
@@ -432,7 +458,9 @@ fn ensure_normal_tangents(
             .and_then(Value::as_array)
             .map_or(0, Vec::len);
         if let Some(bvs) = doc.get_mut("bufferViews").and_then(Value::as_array_mut) {
-            bvs.push(json!({"buffer": 0, "byteOffset": off, "byteLength": byte_len, "target": 34962}));
+            bvs.push(
+                json!({"buffer": 0, "byteOffset": off, "byteLength": byte_len, "target": 34962}),
+            );
         }
         let acc_idx = doc
             .get("accessors")
@@ -699,7 +727,9 @@ fn sanitize_production_glb_inner(
             }
             if m.get("doubleSided").and_then(Value::as_bool) == Some(true) {
                 m.insert("doubleSided".into(), json!(false));
-                push_warn("Material doubleSided=true was normalized to one-sided for GPU compatibility.");
+                push_warn(
+                    "Material doubleSided=true was normalized to one-sided for GPU compatibility.",
+                );
             }
             if m.get("alphaMode").and_then(Value::as_str) == Some("BLEND") {
                 let tex_idx = m
@@ -1130,17 +1160,26 @@ pub fn generate_human_mpfb(params: &Value) -> Result<Vec<u8>, String> {
         PathBuf::from("tools/mpfb2_generate_human.py"),
         env::current_exe()
             .ok()
-            .and_then(|e| e.parent().and_then(|p| p.parent()).and_then(|p| p.parent()).map(|r| r.join("tools/mpfb2_generate_human.py")))
+            .and_then(|e| {
+                e.parent()
+                    .and_then(|p| p.parent())
+                    .and_then(|p| p.parent())
+                    .map(|r| r.join("tools/mpfb2_generate_human.py"))
+            })
             .unwrap_or_default(),
     ]
     .into_iter()
     .find(|p| !p.as_os_str().is_empty() && p.is_file())
-    .ok_or_else(|| "tools/mpfb2_generate_human.py not found in working directory or next to executable".to_owned())?;
+    .ok_or_else(|| {
+        "tools/mpfb2_generate_human.py not found in working directory or next to executable"
+            .to_owned()
+    })?;
     let pid = std::process::id();
     let cfg_path = env::temp_dir().join(format!("rozz_mpfb_cfg_{pid}.json"));
     let out_path = env::temp_dir().join(format!("rozz_mpfb_out_{pid}.glb"));
     let _ = fs::remove_file(&out_path);
-    let cfg_bytes = serde_json::to_vec_pretty(params).map_err(|e| format!("encoding mpfb config: {e}"))?;
+    let cfg_bytes =
+        serde_json::to_vec_pretty(params).map_err(|e| format!("encoding mpfb config: {e}"))?;
     fs::write(&cfg_path, cfg_bytes).map_err(|e| format!("writing temp mpfb config: {e}"))?;
     let output = Command::new(&blender)
         .args(["--background", "--python"])

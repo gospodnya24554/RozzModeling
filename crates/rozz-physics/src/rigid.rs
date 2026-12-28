@@ -234,20 +234,23 @@ impl PhysicsWorld {
                     (BodyShape::Sphere { radius: ra }, BodyShape::Sphere { radius: rb }) => {
                         collision::sphere_sphere(i, a.position, ra, j, b.position, rb)
                     }
-                    (
-                        BodyShape::Sphere { radius: sr },
-                        BodyShape::Box { half_extents: bh },
-                    ) => collision::sphere_box(i, a.position, sr, j, b.position, b.rotation, bh),
-                    (
-                        BodyShape::Box { half_extents: ah },
-                        BodyShape::Sphere { radius: sr },
-                    ) => collision::sphere_box(j, b.position, sr, i, a.position, a.rotation, ah),
-                    (
-                        BodyShape::Box { half_extents: ha },
-                        BodyShape::Box { half_extents: hb },
-                    ) => {
+                    (BodyShape::Sphere { radius: sr }, BodyShape::Box { half_extents: bh }) => {
+                        collision::sphere_box(i, a.position, sr, j, b.position, b.rotation, bh)
+                    }
+                    (BodyShape::Box { half_extents: ah }, BodyShape::Sphere { radius: sr }) => {
+                        collision::sphere_box(j, b.position, sr, i, a.position, a.rotation, ah)
+                    }
+                    (BodyShape::Box { half_extents: ha }, BodyShape::Box { half_extents: hb }) => {
                         collision::box_box_manifold(
-                            i, a.position, a.rotation, ha, j, b.position, b.rotation, hb, &mut contacts,
+                            i,
+                            a.position,
+                            a.rotation,
+                            ha,
+                            j,
+                            b.position,
+                            b.rotation,
+                            hb,
+                            &mut contacts,
                         );
                         None
                     }
@@ -293,7 +296,9 @@ impl PhysicsWorld {
                 continue;
             }
             let inv_a = self.bodies[c.a].inv_mass() / counts[c.a].max(1) as f32;
-            let inv_b = c.b.map_or(0.0, |bi| self.bodies[bi].inv_mass() / counts[bi].max(1) as f32);
+            let inv_b = c.b.map_or(0.0, |bi| {
+                self.bodies[bi].inv_mass() / counts[bi].max(1) as f32
+            });
             let inv_sum = inv_a + inv_b;
             if inv_sum <= 1e-8 {
                 continue;
@@ -399,7 +404,8 @@ impl PhysicsWorld {
         };
         let ra_cn = ra.cross(c.normal);
         let rb_cn = rb.cross(c.normal);
-        let denom = a_inv_m + b_inv_m + ra_cn.length_squared() * a_inv_i + rb_cn.length_squared() * b_inv_i;
+        let denom =
+            a_inv_m + b_inv_m + ra_cn.length_squared() * a_inv_i + rb_cn.length_squared() * b_inv_i;
         let j = -(1.0 + e) * vel_along_n / denom.max(1e-8);
         let impulse = c.normal * j;
 
@@ -421,7 +427,10 @@ impl PhysicsWorld {
             let tangent = t_raw / t_len;
             let ra_ct = ra.cross(tangent);
             let rb_ct = rb.cross(tangent);
-            let t_denom = a_inv_m + b_inv_m + ra_ct.length_squared() * a_inv_i + rb_ct.length_squared() * b_inv_i;
+            let t_denom = a_inv_m
+                + b_inv_m
+                + ra_ct.length_squared() * a_inv_i
+                + rb_ct.length_squared() * b_inv_i;
             let jt_raw = -rv.dot(tangent) / t_denom.max(1e-8);
             let mu = (a_fric * b_fric).sqrt();
             let jt = jt_raw.clamp(-j * mu, j * mu);

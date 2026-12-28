@@ -1182,24 +1182,27 @@ impl Service {
             Tool::ApplyDecal => {
                 use base64::{engine::general_purpose::STANDARD, Engine};
                 let revision = session.next_revision(args)?;
-                let decal_bytes = if let Some(b64) = args.get("decal_base64").and_then(Value::as_str) {
-                    STANDARD
-                        .decode(b64)
-                        .map_err(|e| problem("decal_overlay", "decal_base64", e.to_string()))?
-                } else if let Some(raw_path) = args.get("decal_path").and_then(Value::as_str) {
-                    let resolved = crate::ai_bridge::resolve_png_path(raw_path)
-                        .map_err(|e| problem("decal_overlay", "decal_path", e))?;
-                    std::fs::read(&resolved).map_err(|e| problem("io", "decal_path", e.to_string()))?
-                } else {
-                    return Err(bad_arg(
-                        "decal_path",
-                        "provide either 'decal_path' or 'decal_base64'",
-                    ));
-                };
+                let decal_bytes =
+                    if let Some(b64) = args.get("decal_base64").and_then(Value::as_str) {
+                        STANDARD
+                            .decode(b64)
+                            .map_err(|e| problem("decal_overlay", "decal_base64", e.to_string()))?
+                    } else if let Some(raw_path) = args.get("decal_path").and_then(Value::as_str) {
+                        let resolved = crate::ai_bridge::resolve_png_path(raw_path)
+                            .map_err(|e| problem("decal_overlay", "decal_path", e))?;
+                        std::fs::read(&resolved)
+                            .map_err(|e| problem("io", "decal_path", e.to_string()))?
+                    } else {
+                        return Err(bad_arg(
+                            "decal_path",
+                            "provide either 'decal_path' or 'decal_base64'",
+                        ));
+                    };
                 let opts = decal_opts_from_args(args)?;
                 let mut draft = session.scene.clone();
-                let report = crate::decal_overlay::apply_decal_to_scene(&mut draft, &opts, &decal_bytes)
-                    .map_err(|e| problem("decal_overlay", "decal", e))?;
+                let report =
+                    crate::decal_overlay::apply_decal_to_scene(&mut draft, &opts, &decal_bytes)
+                        .map_err(|e| problem("decal_overlay", "decal", e))?;
                 self.cached = None;
                 let world = draft.generate()?;
                 session.install(revision, draft)?;
@@ -1220,7 +1223,10 @@ impl Service {
                     .unwrap_or("generate_3d");
                 let revision = session.next_revision(args)?;
                 let (source_label, glb_bytes) = if action == "generate_human_mpfb" {
-                    let params = args.get("human_params").cloned().unwrap_or_else(|| json!({}));
+                    let params = args
+                        .get("human_params")
+                        .cloned()
+                        .unwrap_or_else(|| json!({}));
                     let bytes = crate::ai_bridge::generate_human_mpfb(&params)
                         .map_err(|e| problem("blender_not_available", "mpfb2", e))?;
                     ("blender_mpfb2".to_owned(), bytes)
@@ -1243,9 +1249,11 @@ impl Service {
                         payload.insert("image_base64".into(), json!(img));
                     }
                     payload.insert("format".into(), json!("glb"));
-                    let bytes =
-                        crate::ai_bridge::fetch_glb_from_endpoint(&endpoint, &Value::Object(payload))
-                            .map_err(|e| problem("ai_bridge", "endpoint", e))?;
+                    let bytes = crate::ai_bridge::fetch_glb_from_endpoint(
+                        &endpoint,
+                        &Value::Object(payload),
+                    )
+                    .map_err(|e| problem("ai_bridge", "endpoint", e))?;
                     (endpoint, bytes)
                 };
                 let opts = glb_import_opts_from_args(args)?;
@@ -1717,7 +1725,13 @@ fn describe(scene: &Scene, full: bool) -> Checked<Value> {
             },
         )
     }
-    .map_err(|_| problem("scene_budget", "scene", "project description exceeds 48 MiB"))?;
+    .map_err(|_| {
+        problem(
+            "scene_budget",
+            "scene",
+            "project description exceeds 48 MiB",
+        )
+    })?;
     serde_json::from_slice(&bytes.bytes)
         .map_err(|_| problem("encoding", "scene", "could not read scene description"))
 }
@@ -2115,30 +2129,78 @@ impl Tool {
                     }
                     json!({"type":"integer","minimum":0,"maximum":MAX_REVISION})
                 }
-                "action" => json!({"type":"string","enum":["status","list_assets","inspect_glb","generate_3d","generate_human_mpfb"],"description":"AI bridge action (default: status)."}),
-                "human_params" => json!({"type":"object","description":"JSON phenotype/rig/tattoo parameters forwarded to tools/mpfb2_generate_human.py when action='generate_human_mpfb'."}),
-                "decal_path" => json!({"type":"string","minLength":1,"maxLength":512,"description":"Path to a local .png decal/tattoo file (or filename inside ROZZ_AI_ASSET_DIR)."}),
-                "decal_base64" => json!({"type":"string","minLength":1,"description":"Inline base64-encoded PNG decal/tattoo overlay."}),
-                "u" => json!({"type":"number","minimum":0.0,"maximum":1.0,"default":0.5,"description":"Horizontal UV center coordinate on the target base-color texture."}),
-                "v" => json!({"type":"number","minimum":0.0,"maximum":1.0,"default":0.5,"description":"Vertical UV center coordinate (0=top, 1=bottom, glTF convention)."}),
-                "scale" => json!({"type":"number","minimum":0.005,"maximum":4.0,"default":0.25,"description":"Decal width as a fraction of the target texture width."}),
-                "rotation_deg" => json!({"type":"number","minimum":-180.0,"maximum":180.0,"default":0.0,"description":"Clockwise rotation in degrees around the decal center."}),
-                "opacity" => json!({"type":"number","minimum":0.0,"maximum":1.0,"default":0.9,"description":"Overlay opacity multiplier."}),
-                "blend" => json!({"type":"string","enum":["normal","multiply","screen"],"default":"multiply","description":"Blend mode: multiply (realistic ink under skin), normal (opaque decal/paint), or screen (glow/scars)."}),
-                "tint" => json!({"type":"array","items":{"type":"number","minimum":0.0,"maximum":2.0},"minItems":3,"maxItems":3,"description":"Optional [r, g, b] color multiplier for ink tinting."}),
-                "roughness_shift" => json!({"type":"number","minimum":-0.5,"maximum":0.5,"default":0.0,"description":"Optional shift applied to ORM green roughness channel where decal lands."}),
-                "white_to_alpha" => json!({"type":"boolean","default":false,"description":"Automatically convert white/pale paper backgrounds to transparent alpha (for ink-on-white tattoo flash sheets)."}),
-                "white_threshold" => json!({"type":"number","minimum":0.1,"maximum":0.99,"default":0.85,"description":"Luminance cutoff used when white_to_alpha=true."}),
-                "path" => json!({"type":"string","minLength":1,"maxLength":512,"description":"Path to a local .glb file (or filename inside ROZZ_AI_ASSET_DIR)."}),
-                "glb_base64" => json!({"type":"string","minLength":1,"description":"Inline base64-encoded binary glTF 2.0 (.glb)."}),
-                "prompt" => json!({"type":"string","maxLength":2048,"description":"Text prompt forwarded to ROZZ_AI_3D_ENDPOINT."}),
-                "image_base64" => json!({"type":"string","description":"Base64 reference image forwarded to ROZZ_AI_3D_ENDPOINT."}),
-                "id_prefix" => json!({"type":"string","maxLength":32,"description":"Optional object ID prefix for merged GLB parts."}),
-                "target_height_m" => json!({"type":"number","minimum":0.01,"maximum":500.0,"description":"Uniformly scale imported GLB to this height in meters."}),
-                "ground" => json!({"type":"boolean","description":"Shift imported GLB so min.y rests cleanly at y=0."}),
-                "center_xz" => json!({"type":"boolean","description":"Center imported GLB horizontally around x=0, z=0."}),
-                "position" => json!({"type":"array","items":{"type":"number"},"minItems":3,"maxItems":3,"description":"World [x, y, z] placement offset in meters."}),
-                "yaw_deg" => json!({"type":"number","minimum":-180.0,"maximum":180.0,"description":"Y-axis rotation in degrees."}),
+                "action" => {
+                    json!({"type":"string","enum":["status","list_assets","inspect_glb","generate_3d","generate_human_mpfb"],"description":"AI bridge action (default: status)."})
+                }
+                "human_params" => {
+                    json!({"type":"object","description":"JSON phenotype/rig/tattoo parameters forwarded to tools/mpfb2_generate_human.py when action='generate_human_mpfb'."})
+                }
+                "decal_path" => {
+                    json!({"type":"string","minLength":1,"maxLength":512,"description":"Path to a local .png decal/tattoo file (or filename inside ROZZ_AI_ASSET_DIR)."})
+                }
+                "decal_base64" => {
+                    json!({"type":"string","minLength":1,"description":"Inline base64-encoded PNG decal/tattoo overlay."})
+                }
+                "u" => {
+                    json!({"type":"number","minimum":0.0,"maximum":1.0,"default":0.5,"description":"Horizontal UV center coordinate on the target base-color texture."})
+                }
+                "v" => {
+                    json!({"type":"number","minimum":0.0,"maximum":1.0,"default":0.5,"description":"Vertical UV center coordinate (0=top, 1=bottom, glTF convention)."})
+                }
+                "scale" => {
+                    json!({"type":"number","minimum":0.005,"maximum":4.0,"default":0.25,"description":"Decal width as a fraction of the target texture width."})
+                }
+                "rotation_deg" => {
+                    json!({"type":"number","minimum":-180.0,"maximum":180.0,"default":0.0,"description":"Clockwise rotation in degrees around the decal center."})
+                }
+                "opacity" => {
+                    json!({"type":"number","minimum":0.0,"maximum":1.0,"default":0.9,"description":"Overlay opacity multiplier."})
+                }
+                "blend" => {
+                    json!({"type":"string","enum":["normal","multiply","screen"],"default":"multiply","description":"Blend mode: multiply (realistic ink under skin), normal (opaque decal/paint), or screen (glow/scars)."})
+                }
+                "tint" => {
+                    json!({"type":"array","items":{"type":"number","minimum":0.0,"maximum":2.0},"minItems":3,"maxItems":3,"description":"Optional [r, g, b] color multiplier for ink tinting."})
+                }
+                "roughness_shift" => {
+                    json!({"type":"number","minimum":-0.5,"maximum":0.5,"default":0.0,"description":"Optional shift applied to ORM green roughness channel where decal lands."})
+                }
+                "white_to_alpha" => {
+                    json!({"type":"boolean","default":false,"description":"Automatically convert white/pale paper backgrounds to transparent alpha (for ink-on-white tattoo flash sheets)."})
+                }
+                "white_threshold" => {
+                    json!({"type":"number","minimum":0.1,"maximum":0.99,"default":0.85,"description":"Luminance cutoff used when white_to_alpha=true."})
+                }
+                "path" => {
+                    json!({"type":"string","minLength":1,"maxLength":512,"description":"Path to a local .glb file (or filename inside ROZZ_AI_ASSET_DIR)."})
+                }
+                "glb_base64" => {
+                    json!({"type":"string","minLength":1,"description":"Inline base64-encoded binary glTF 2.0 (.glb)."})
+                }
+                "prompt" => {
+                    json!({"type":"string","maxLength":2048,"description":"Text prompt forwarded to ROZZ_AI_3D_ENDPOINT."})
+                }
+                "image_base64" => {
+                    json!({"type":"string","description":"Base64 reference image forwarded to ROZZ_AI_3D_ENDPOINT."})
+                }
+                "id_prefix" => {
+                    json!({"type":"string","maxLength":32,"description":"Optional object ID prefix for merged GLB parts."})
+                }
+                "target_height_m" => {
+                    json!({"type":"number","minimum":0.01,"maximum":500.0,"description":"Uniformly scale imported GLB to this height in meters."})
+                }
+                "ground" => {
+                    json!({"type":"boolean","description":"Shift imported GLB so min.y rests cleanly at y=0."})
+                }
+                "center_xz" => {
+                    json!({"type":"boolean","description":"Center imported GLB horizontally around x=0, z=0."})
+                }
+                "position" => {
+                    json!({"type":"array","items":{"type":"number"},"minItems":3,"maxItems":3,"description":"World [x, y, z] placement offset in meters."})
+                }
+                "yaw_deg" => {
+                    json!({"type":"number","minimum":-180.0,"maximum":180.0,"description":"Y-axis rotation in degrees."})
+                }
                 "object_id" => {
                     required.push(key);
                     json!({"type":"string","minLength":1,"maxLength":64,

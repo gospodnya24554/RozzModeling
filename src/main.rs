@@ -18,6 +18,7 @@ mod dense_window;
 mod desktop;
 mod detail_cli;
 mod env_hdri;
+mod geo_pack;
 mod glb;
 mod glb_anim;
 #[cfg(feature = "gpu")]
@@ -37,6 +38,7 @@ mod native_open_counts;
 mod obj;
 mod output;
 mod pbr_cli;
+mod physics_cli;
 mod planar_uv0;
 mod ply;
 mod ply_pieces;
@@ -48,11 +50,8 @@ mod render;
 mod rig;
 #[cfg(feature = "gpu")]
 mod rt_driver;
-mod geo_pack;
-mod physics_cli;
 mod runtime_cli;
 mod scene;
-mod tex_pack;
 mod scene_versions;
 mod script;
 mod sculpt_bake;
@@ -64,6 +63,7 @@ mod stock_top_texture_command;
 #[cfg(any(feature = "desktop", test))]
 mod stream;
 mod tangent_normal;
+mod tex_pack;
 mod texture;
 #[cfg(all(
     test,
@@ -708,8 +708,7 @@ impl<'a> Options<'a> {
                     opts.exposure_ev = ev;
                 }
                 ("render", "--sim-time") => {
-                    opts.sim_time = bounded_float(value()?, flag, 0.0, 86400.0)?
-                        .max(0.0);
+                    opts.sim_time = bounded_float(value()?, flag, 0.0, 86400.0)?.max(0.0);
                 }
                 ("quality", "--reference") => opts.reference = Some(Path::new(value()?)),
                 ("quality", "--candidate") => opts.candidate = Some(Path::new(value()?)),
@@ -1732,7 +1731,9 @@ fn render_or_bench(
                         "GPU media require matching native emitted mesh owners",
                     )
                 })?;
-                gpu::Prepared::authored(active_world, media.0, |row| rows.iter().position(|&i| i == row))
+                gpu::Prepared::authored(active_world, media.0, |row| {
+                    rows.iter().position(|&i| i == row)
+                })
             } else {
                 gpu::Prepared::new(active_world)
             }
@@ -3453,7 +3454,11 @@ fn main() -> ExitCode {
                 Ok(text) if writeln!(io::stdout().lock(), "{text}").is_ok() => ExitCode::SUCCESS,
                 Ok(_) => ExitCode::FAILURE,
                 Err(msg) => {
-                    let _ = writeln!(io::stderr().lock(), "{}", json!({"ok": false, "error": msg}));
+                    let _ = writeln!(
+                        io::stderr().lock(),
+                        "{}",
+                        json!({"ok": false, "error": msg})
+                    );
                     ExitCode::FAILURE
                 }
             };
@@ -3463,7 +3468,11 @@ fn main() -> ExitCode {
                 Ok(text) if writeln!(io::stdout().lock(), "{text}").is_ok() => ExitCode::SUCCESS,
                 Ok(_) => ExitCode::FAILURE,
                 Err(msg) => {
-                    let _ = writeln!(io::stderr().lock(), "{}", json!({"ok": false, "error": msg}));
+                    let _ = writeln!(
+                        io::stderr().lock(),
+                        "{}",
+                        json!({"ok": false, "error": msg})
+                    );
                     ExitCode::FAILURE
                 }
             };
@@ -3474,7 +3483,11 @@ fn main() -> ExitCode {
             Ok(text) if writeln!(io::stdout().lock(), "{text}").is_ok() => ExitCode::SUCCESS,
             Ok(_) => ExitCode::FAILURE,
             Err(problem) => {
-                let _ = writeln!(io::stderr().lock(), "{}", json!({"ok": false, "error": problem}));
+                let _ = writeln!(
+                    io::stderr().lock(),
+                    "{}",
+                    json!({"ok": false, "error": problem})
+                );
                 ExitCode::FAILURE
             }
         };

@@ -142,7 +142,9 @@ impl FacialForm {
         self.eye_size != 0.
             || self.hair_volume != 0.
             || self.hair_length != 0.
-            || self.facial_hair.is_some_and(|f| !matches!(f, super::clothing::FacialHairStyle::None))
+            || self
+                .facial_hair
+                .is_some_and(|f| !matches!(f, super::clothing::FacialHairStyle::None))
             || self.outfit.is_some_and(|o| !o.is_empty())
     }
     pub(crate) fn facial_hair(self) -> super::clothing::FacialHairStyle {

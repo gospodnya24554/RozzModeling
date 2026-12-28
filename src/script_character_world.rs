@@ -91,7 +91,9 @@ impl Parser<'_> {
                             ));
                         };
                         let lowered = word.to_ascii_lowercase();
-                        if !["none", "stubble", "mustache", "goatee", "full"].contains(&lowered.as_str()) {
+                        if !["none", "stubble", "mustache", "goatee", "full"]
+                            .contains(&lowered.as_str())
+                        {
                             return Err(self.error_at(
                                 at("face"),
                                 format!("unknown beard style {word:?}; expected none, stubble, mustache, goatee, or full"),
@@ -229,7 +231,15 @@ impl Parser<'_> {
                 for (key, v) in self.record(
                     "human.hair",
                     hair,
-                    &["volume", "length", "style", "color", "hair_color", "beard", "facial_hair"],
+                    &[
+                        "volume",
+                        "length",
+                        "style",
+                        "color",
+                        "hair_color",
+                        "beard",
+                        "facial_hair",
+                    ],
                     at("hair"),
                 )? {
                     match key.as_str() {
@@ -241,7 +251,9 @@ impl Parser<'_> {
                                 ));
                             };
                             let lowered = word.to_ascii_lowercase();
-                            if !["none", "stubble", "mustache", "goatee", "full"].contains(&lowered.as_str()) {
+                            if !["none", "stubble", "mustache", "goatee", "full"]
+                                .contains(&lowered.as_str())
+                            {
                                 return Err(self.error_at(
                                     at("hair"),
                                     format!("unknown beard style {word:?}; expected none, stubble, mustache, goatee, or full"),
@@ -354,9 +366,10 @@ impl Parser<'_> {
                             o.insert(key, json!(w));
                         }
                         "bottom" => {
-                            let w = v.as_str().map(str::to_ascii_lowercase).filter(|s| {
-                                ["none", "shorts", "pants"].contains(&s.as_str())
-                            });
+                            let w = v
+                                .as_str()
+                                .map(str::to_ascii_lowercase)
+                                .filter(|s| ["none", "shorts", "pants"].contains(&s.as_str()));
                             let Some(w) = w else {
                                 return Err(self.error_at(
                                     at("outfit"),

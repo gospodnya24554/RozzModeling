@@ -204,12 +204,16 @@ fn styling_lift(phi: f32, u: f32, style: super::facial_form::HairStyle, unit: f3
     if dp > std::f32::consts::PI {
         dp -= TAU;
     }
-    let part_groove = (-(dp * dp) / 0.048).exp() * groove_depth * (1.0 - smoothstep_local(0.55, 0.92, u));
+    let part_groove =
+        (-(dp * dp) / 0.048).exp() * groove_depth * (1.0 - smoothstep_local(0.55, 0.92, u));
     // Asymmetric plush wave on the swept side opposite the part line.
     let fuller_side = (-dp).clamp(-1.0, 1.0);
     let asym_wave = fuller_side * asym_gain * front * crown_band;
     // Soft frontal root lift (quiff / natural hairline poise) & plush temple/bob flare.
-    let front_poise = front * front * quiff_gain * smoothstep_local(0.18, 0.56, u)
+    let front_poise = front
+        * front
+        * quiff_gain
+        * smoothstep_local(0.18, 0.56, u)
         * (1.0 - smoothstep_local(0.78, 1.0, u));
     let bob_flare = if matches!(style, super::facial_form::HairStyle::Bob) {
         smoothstep_local(0.45, 0.95, u) * side * 0.028
@@ -279,8 +283,8 @@ pub(crate) fn append_hair(out: &mut Vec<Mesh>, body_vertices: &[Vertex], form: F
 
             // Broad sculpted clumps layered with finer strand waves (avoids robotic ribbing).
             let strand_phase = phi * strand_freq + u * u * strand_twist * 8.0;
-            let clump_wave = (phi * 9.0 + u * 2.8).sin() * 0.45
-                + (phi * 17.0 - u * 1.9).cos() * 0.28;
+            let clump_wave =
+                (phi * 9.0 + u * 2.8).sin() * 0.45 + (phi * 17.0 - u * 1.9).cos() * 0.28;
             let strand_wave = (strand_phase.sin() * 0.34
                 + (strand_phase * 0.5 + 1.3).cos() * 0.20
                 + clump_wave * 0.46)
@@ -382,10 +386,10 @@ pub(crate) fn append_hair(out: &mut Vec<Mesh>, body_vertices: &[Vertex], form: F
                 let side = phi.sin().abs();
                 // Forehead bangs sweep cleanly above brows; temples gently frame cheekbones.
                 let ext_scale = 0.80 + 0.16 * (1.0 - front) - 0.14 * side * side;
-                let theta =
-                    (0.015 + (end_theta - 0.015) * (dome_u * (0.72 + 0.28 * dome_u))
-                        + extend_rad * ext_scale)
-                        .clamp(0.04, 2.34);
+                let theta = (0.015
+                    + (end_theta - 0.015) * (dome_u * (0.72 + 0.28 * dome_u))
+                    + extend_rad * ext_scale)
+                    .clamp(0.04, 2.34);
                 let (st, ct) = theta.sin_cos();
                 let (sp, cp) = phi.sin_cos();
                 let dir = (frame.up * ct + frame.right * (st * sp) + frame.forward * (st * cp))
@@ -549,7 +553,11 @@ fn append_styled_lock_cards(
         let jitter = hash01(k + 1.0) - 0.5;
         let phi_r = t * 0.92 + jitter * 0.08 + if part_sign < 0.0 { 0.16 } else { 0.0 };
         let sweep_dir = if matches!(style, super::facial_form::HairStyle::Parted) {
-            if phi_r >= 0.0 { 1.0 } else { -1.0 }
+            if phi_r >= 0.0 {
+                1.0
+            } else {
+                -1.0
+            }
         } else {
             part_sign
         };
@@ -571,8 +579,11 @@ fn append_styled_lock_cards(
         let th_t = 0.94 + hash01(k + 102.0) * 0.36;
         let width = unit * (0.26 + hash01(k + 113.0) * 0.09);
         let lift = unit * (0.022 + hash01(k + 124.0) * 0.018) * quiff_lift;
-        let sweep = (if phi_r.cos() > 0.0 { part_sign } else { -phi_r.sin().signum() })
-            * (0.18 + 0.22 * hash01(k + 135.0));
+        let sweep = (if phi_r.cos() > 0.0 {
+            part_sign
+        } else {
+            -phi_r.sin().signum()
+        }) * (0.18 + 0.22 * hash01(k + 135.0));
         let curl = (hash01(k + 146.0) - 0.5) * 0.11;
         specs.push((phi_r, th_r, th_t, width, lift, sweep, curl));
     }
@@ -584,7 +595,8 @@ fn append_styled_lock_cards(
         let k = i as f32 + 200.0;
         let phi_r = side_sign * (0.98 + tier * 0.34 + (hash01(k) - 0.5) * 0.14);
         let th_r = 0.62 + tier * 0.10 + hash01(k + 7.0) * 0.12;
-        let base_tip = 1.62 + tier * 0.16 + (base_len.min(1.2) * 0.16) * (len_scale - 0.72).max(0.0);
+        let base_tip =
+            1.62 + tier * 0.16 + (base_len.min(1.2) * 0.16) * (len_scale - 0.72).max(0.0);
         let th_t = base_tip.min(2.12);
         let width = unit * (0.17 + hash01(k + 15.0) * 0.07);
         let lift = unit * (0.032 + hash01(k + 22.0) * 0.022);
@@ -625,11 +637,12 @@ fn append_styled_lock_cards(
                 .max(unit * 0.014);
             let (center, surf_n) = frame.snap_scalp(body_vertices, dir, clear);
             // Width swells gently through the body and tapers toward a soft natural tip.
-            let w_scale = (0.86 + 0.28 * (t * std::f32::consts::PI * 0.85).sin()) * (1.0 - 0.36 * t * t);
+            let w_scale =
+                (0.86 + 0.28 * (t * std::f32::consts::PI * 0.85).sin()) * (1.0 - 0.36 * t * t);
             let w = width * w_scale;
             for j in 0..=LOCK_W_SEGS {
                 let s_frac = (j as f32 / LOCK_W_SEGS as f32) * 2.0 - 1.0; // -1, 0, +1
-                // Gently arched cross-section creates soft rounded 3D lock volume without sharp peaks.
+                                                                          // Gently arched cross-section creates soft rounded 3D lock volume without sharp peaks.
                 let puff = (1.0 - s_frac * s_frac) * w * 0.16;
                 let p = center + side * (s_frac * w * 0.5) + surf_n * puff;
                 let n = (surf_n + side * (s_frac * 0.44)).normalize_or(surf_n);

@@ -313,7 +313,7 @@ fn brow_hair_card_image() -> Option<Image> {
             let mid_v = 1.0 - ((v - 0.5) * 2.0).abs(); // 1 center spine, 0 edges
             for x in 0..W {
                 let u = x as f32 / (W - 1) as f32; // 0 inner head, 1 outer tail
-                // Diagonal outward-swept individual eyebrow hairs.
+                                                   // Diagonal outward-swept individual eyebrow hairs.
                 let slant = u * 44.0 - (1.0 - v) * (1.2 + u * 2.8);
                 let h1 = (slant * TAU).sin() * 0.5 + 0.5;
                 let h2 = (slant * TAU * 1.9 + 1.1).sin() * 0.5 + 0.5;

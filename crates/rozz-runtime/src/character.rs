@@ -236,7 +236,8 @@ impl CharacterController {
         }
 
         let landed = !was_grounded && self.grounded;
-        let h_speed = (self.velocity.x * self.velocity.x + self.velocity.z * self.velocity.z).sqrt();
+        let h_speed =
+            (self.velocity.x * self.velocity.x + self.velocity.z * self.velocity.z).sqrt();
         let mut footstep = false;
         if self.grounded && h_speed > 0.6 {
             self.step_accum += h_speed * dt;

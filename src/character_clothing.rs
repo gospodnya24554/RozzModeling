@@ -136,10 +136,7 @@ struct ClipPlan {
 
 fn build_clipped_plan(sdf: impl Fn(Vec3) -> f32, require_front: bool) -> ClipPlan {
     let packed = BODY[12..12 + 6 * COUNT].as_chunks::<6>().0;
-    let dists: Vec<f32> = packed
-        .iter()
-        .map(|&raw| sdf(decode_vertex(raw)))
-        .collect();
+    let dists: Vec<f32> = packed.iter().map(|&raw| sdf(decode_vertex(raw))).collect();
     let mut orig_map = HashMap::<u16, u32>::new();
     let mut edge_map = HashMap::<(u16, u16), u32>::new();
     let mut verts = Vec::new();
@@ -263,7 +260,9 @@ fn top_plan(style: TopStyle) -> Option<&'static ClipPlan> {
                     let collar = crew_collar_cut(p);
                     // Exclude forearms/hands below mid-bicep and exclude bare neck.
                     let in_torso = (0.132 - p.x.abs()).min(hem).min(top).min(collar * 0.045);
-                    let sleeve_cut = (p.y - 0.715).min(0.210 - p.x.abs()).min(0.055 - arm_seg_dist(p));
+                    let sleeve_cut = (p.y - 0.715)
+                        .min(0.210 - p.x.abs())
+                        .min(0.055 - arm_seg_dist(p));
                     in_torso.max(sleeve_cut.min(hem).min(collar * 0.045))
                 },
                 false,
@@ -277,7 +276,9 @@ fn top_plan(style: TopStyle) -> Option<&'static ClipPlan> {
                     let collar = crew_collar_cut(p);
                     let in_torso = (0.132 - p.x.abs()).min(hem).min(top).min(collar * 0.045);
                     // Continuous full sleeve to wrist crease (zero elbow gap, hands stay bare).
-                    let sleeve_cut = (p.y - 0.625).min(0.252 - p.x.abs()).min(0.058 - arm_seg_dist(p));
+                    let sleeve_cut = (p.y - 0.625)
+                        .min(0.252 - p.x.abs())
+                        .min(0.058 - arm_seg_dist(p));
                     in_torso.max(sleeve_cut.min(collar * 0.045))
                 },
                 false,
@@ -290,7 +291,9 @@ fn top_plan(style: TopStyle) -> Option<&'static ClipPlan> {
                     let top = 0.844 - p.y;
                     let collar = crew_collar_cut(p);
                     let in_torso = (0.135 - p.x.abs()).min(hem).min(top).min(collar * 0.045);
-                    let sleeve_cut = (p.y - 0.624).min(0.254 - p.x.abs()).min(0.062 - arm_seg_dist(p));
+                    let sleeve_cut = (p.y - 0.624)
+                        .min(0.254 - p.x.abs())
+                        .min(0.062 - arm_seg_dist(p));
                     in_torso.max(sleeve_cut.min(collar * 0.045))
                 },
                 false,
@@ -356,7 +359,10 @@ fn facial_hair_plan(style: FacialHairStyle) -> Option<&'static ClipPlan> {
                     let ly = (p.y - 0.8872) / 0.0072;
                     let lip_hole = (lx * lx + ly * ly) - 1.0;
                     let upper_cheek_trim = 0.9035 - p.y - (p.x.abs() - 0.012).max(0.0) * 0.25;
-                    jaw_oval.min(lip_hole).min(upper_cheek_trim * 60.0).min((p.z + 0.003) * 40.0)
+                    jaw_oval
+                        .min(lip_hole)
+                        .min(upper_cheek_trim * 60.0)
+                        .min((p.z + 0.003) * 40.0)
                 },
                 true,
             )
@@ -455,12 +461,7 @@ fn emit_clipped_shell(
 }
 
 /// Build sculpted closed-toe sneakers/boots around each deformed foot's real bounds.
-fn append_sculpted_shoes(
-    out: &mut Vec<Mesh>,
-    body_vertices: &[Vertex],
-    height: f32,
-    color: Vec3,
-) {
+fn append_sculpted_shoes(out: &mut Vec<Mesh>, body_vertices: &[Vertex], height: f32, color: Vec3) {
     let packed = BODY[12..12 + 6 * COUNT].as_chunks::<6>().0;
     let mut uppers = Mesh {
         double_sided: false,
@@ -537,9 +538,16 @@ fn append_sculpted_shoes(
                 let sz = rz * (0.92 + 0.08 * ce) * cp;
                 let sy = (y0 + sole_h * 0.65) + top_h * se;
                 let p = Vec3::new(cx + sx, sy, cz + sz);
-                let n = Vec3::new(sp * ce / rx.max(1e-4), se / top_h.max(1e-4), cp * ce / rz.max(1e-4))
-                    .normalize_or(Vec3::Y);
-                uppers.vertices.push(Vertex { position: p, normal: n });
+                let n = Vec3::new(
+                    sp * ce / rx.max(1e-4),
+                    se / top_h.max(1e-4),
+                    cp * ce / rz.max(1e-4),
+                )
+                .normalize_or(Vec3::Y);
+                uppers.vertices.push(Vertex {
+                    position: p,
+                    normal: n,
+                });
             }
         }
         for iv in 0..SHOE_SEGS_V {
@@ -561,9 +569,15 @@ fn append_sculpted_shoes(
         let sy1 = y0 + sole_h;
         let segs = SHOE_SEGS_U as u32;
         let top_c = base_s;
-        soles.vertices.push(Vertex { position: Vec3::new(cx, sy1, cz), normal: Vec3::Y });
+        soles.vertices.push(Vertex {
+            position: Vec3::new(cx, sy1, cz),
+            normal: Vec3::Y,
+        });
         let bot_c = base_s + 1;
-        soles.vertices.push(Vertex { position: Vec3::new(cx, sy0, cz), normal: Vec3::NEG_Y });
+        soles.vertices.push(Vertex {
+            position: Vec3::new(cx, sy0, cz),
+            normal: Vec3::NEG_Y,
+        });
         for iu in 0..segs {
             let p0 = (iu as f32 / segs as f32) * TAU;
             let p1 = (((iu + 1) % segs) as f32 / segs as f32) * TAU;
@@ -574,21 +588,47 @@ fn append_sculpted_shoes(
             let rn = Vec3::new((s0 + s1) * 0.5, 0.0, (c0 + c1) * 0.5).normalize_or(Vec3::Z);
             // Top cap tri
             let tb = soles.vertices.len() as u32;
-            soles.vertices.push(Vertex { position: Vec3::new(x0, sy1, z0), normal: Vec3::Y });
-            soles.vertices.push(Vertex { position: Vec3::new(x1, sy1, z1), normal: Vec3::Y });
+            soles.vertices.push(Vertex {
+                position: Vec3::new(x0, sy1, z0),
+                normal: Vec3::Y,
+            });
+            soles.vertices.push(Vertex {
+                position: Vec3::new(x1, sy1, z1),
+                normal: Vec3::Y,
+            });
             soles.indices.extend_from_slice(&[top_c, tb + 1, tb]);
             // Bottom cap tri
             let bb = soles.vertices.len() as u32;
-            soles.vertices.push(Vertex { position: Vec3::new(x0, sy0, z0), normal: Vec3::NEG_Y });
-            soles.vertices.push(Vertex { position: Vec3::new(x1, sy0, z1), normal: Vec3::NEG_Y });
+            soles.vertices.push(Vertex {
+                position: Vec3::new(x0, sy0, z0),
+                normal: Vec3::NEG_Y,
+            });
+            soles.vertices.push(Vertex {
+                position: Vec3::new(x1, sy0, z1),
+                normal: Vec3::NEG_Y,
+            });
             soles.indices.extend_from_slice(&[bot_c, bb, bb + 1]);
             // Side rim quad
             let sb = soles.vertices.len() as u32;
-            soles.vertices.push(Vertex { position: Vec3::new(x0, sy0, z0), normal: rn });
-            soles.vertices.push(Vertex { position: Vec3::new(x1, sy0, z1), normal: rn });
-            soles.vertices.push(Vertex { position: Vec3::new(x1, sy1, z1), normal: rn });
-            soles.vertices.push(Vertex { position: Vec3::new(x0, sy1, z0), normal: rn });
-            soles.indices.extend_from_slice(&[sb, sb + 1, sb + 2, sb, sb + 2, sb + 3]);
+            soles.vertices.push(Vertex {
+                position: Vec3::new(x0, sy0, z0),
+                normal: rn,
+            });
+            soles.vertices.push(Vertex {
+                position: Vec3::new(x1, sy0, z1),
+                normal: rn,
+            });
+            soles.vertices.push(Vertex {
+                position: Vec3::new(x1, sy1, z1),
+                normal: rn,
+            });
+            soles.vertices.push(Vertex {
+                position: Vec3::new(x0, sy1, z0),
+                normal: rn,
+            });
+            soles
+                .indices
+                .extend_from_slice(&[sb, sb + 1, sb + 2, sb, sb + 2, sb + 3]);
         }
     }
 

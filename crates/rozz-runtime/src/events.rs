@@ -23,14 +23,35 @@ pub enum RuleTrigger {
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(tag = "do", rename_all = "snake_case")]
 pub enum RuleAction {
-    EmitEvent { kind: String, detail: String },
-    PlaySfx { cue: String },
-    AddScore { amount: i32 },
-    SetFlag { name: String, value: bool },
-    Despawn { entity_id: String },
-    ApplyImpulse { body_index: usize, impulse: [f32; 3] },
-    SetVelocity { body_index: usize, velocity: [f32; 3] },
-    MoveEntity { entity_id: String, delta: [f32; 3] },
+    EmitEvent {
+        kind: String,
+        detail: String,
+    },
+    PlaySfx {
+        cue: String,
+    },
+    AddScore {
+        amount: i32,
+    },
+    SetFlag {
+        name: String,
+        value: bool,
+    },
+    Despawn {
+        entity_id: String,
+    },
+    ApplyImpulse {
+        body_index: usize,
+        impulse: [f32; 3],
+    },
+    SetVelocity {
+        body_index: usize,
+        velocity: [f32; 3],
+    },
+    MoveEntity {
+        entity_id: String,
+        delta: [f32; 3],
+    },
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

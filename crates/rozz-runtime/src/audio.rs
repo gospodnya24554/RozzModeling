@@ -2,7 +2,11 @@
 //! Zero external audio crates required — renders crisp game SFX cues directly
 //! from runtime events (`footstep`, `jump`, `land`, `pickup`, `door_creak`,
 //! `impact`, `alert`, `victory`, `chime`) plus gentle ambient wind bed.
-use std::{fs::File, io::{self, Write}, path::Path};
+use std::{
+    fs::File,
+    io::{self, Write},
+    path::Path,
+};
 
 pub const SAMPLE_RATE: u32 = 44_100;
 
@@ -148,7 +152,12 @@ pub fn synthesize_wav_bytes(events: &[SfxEvent], duration_s: f32, ambient_wind: 
     wav
 }
 
-pub fn write_wav(path: &Path, events: &[SfxEvent], duration_s: f32, ambient_wind: f32) -> io::Result<usize> {
+pub fn write_wav(
+    path: &Path,
+    events: &[SfxEvent],
+    duration_s: f32,
+    ambient_wind: f32,
+) -> io::Result<usize> {
     let bytes = synthesize_wav_bytes(events, duration_s, ambient_wind);
     let mut f = File::create(path)?;
     f.write_all(&bytes)?;

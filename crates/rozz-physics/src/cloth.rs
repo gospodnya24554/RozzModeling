@@ -32,7 +32,8 @@ impl WindField {
     pub fn sample(&self, pos: Vec3, time: f32) -> Vec3 {
         let phase = time * self.frequency + pos.x * 1.35 + pos.y * 0.85 + pos.z * 1.15;
         let gust = phase.sin() * 0.65 + (phase * 2.17 + 1.3).sin() * 0.35;
-        self.direction + Vec3::new(gust, gust * 0.25, (phase * 0.8 + 0.7).cos() * 0.45) * self.gust_strength
+        self.direction
+            + Vec3::new(gust, gust * 0.25, (phase * 0.8 + 0.7).cos() * 0.45) * self.gust_strength
     }
 }
 
@@ -48,7 +49,13 @@ pub struct HairStrand {
 }
 
 impl HairStrand {
-    pub fn new(id: impl Into<String>, root: Vec3, segments: usize, seg_len: f32, dir: Vec3) -> Self {
+    pub fn new(
+        id: impl Into<String>,
+        root: Vec3,
+        segments: usize,
+        seg_len: f32,
+        dir: Vec3,
+    ) -> Self {
         let n = segments.max(2) + 1;
         let d = dir.normalize_or(Vec3::NEG_Y);
         let positions: Vec<Vec3> = (0..n).map(|i| root + d * (seg_len * i as f32)).collect();
@@ -132,7 +139,14 @@ pub struct ClothGrid {
 }
 
 impl ClothGrid {
-    pub fn banner(id: impl Into<String>, top_left: Vec3, cols: usize, rows: usize, width: f32, height: f32) -> Self {
+    pub fn banner(
+        id: impl Into<String>,
+        top_left: Vec3,
+        cols: usize,
+        rows: usize,
+        width: f32,
+        height: f32,
+    ) -> Self {
         let c = cols.max(2);
         let r = rows.max(2);
         let dx = width / (c - 1) as f32;

@@ -395,7 +395,8 @@ pub(crate) fn validate_normal_frames(
     }
     for ids in indices.as_chunks::<3>().0 {
         let [a, b, c] = (*ids).map(|i| i as usize);
-        let (Some(ta), Some(tb), Some(tc)) = (tangents.get(a), tangents.get(b), tangents.get(c)) else {
+        let (Some(ta), Some(tb), Some(tc)) = (tangents.get(a), tangents.get(b), tangents.get(c))
+        else {
             return Err(INVALID);
         };
         if ta.w != tb.w || ta.w != tc.w {

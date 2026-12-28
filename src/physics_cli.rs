@@ -309,30 +309,34 @@ pub(crate) fn run_cli(args: &[String]) -> Result<String, String> {
     // Render thin steel rod links for active Distance / Pin / Hinge joints!
     for (ji, j) in world.joints.iter().enumerate() {
         let (p0, p1) = match *j {
-            Joint::Distance { a, b, anchor_a, anchor_b, .. }
-                if a < world.bodies.len() && b < world.bodies.len() =>
-            {
-                (
-                    world.bodies[a].position + world.bodies[a].rotation * anchor_a,
-                    world.bodies[b].position + world.bodies[b].rotation * anchor_b,
-                )
-            }
-            Joint::Pin { body, local_anchor, world_anchor, .. }
-                if body < world.bodies.len() =>
-            {
-                (
-                    world.bodies[body].position + world.bodies[body].rotation * local_anchor,
-                    world_anchor,
-                )
-            }
-            Joint::Hinge { body, local_anchor, world_anchor, .. }
-                if body < world.bodies.len() =>
-            {
-                (
-                    world.bodies[body].position + world.bodies[body].rotation * local_anchor,
-                    world_anchor,
-                )
-            }
+            Joint::Distance {
+                a,
+                b,
+                anchor_a,
+                anchor_b,
+                ..
+            } if a < world.bodies.len() && b < world.bodies.len() => (
+                world.bodies[a].position + world.bodies[a].rotation * anchor_a,
+                world.bodies[b].position + world.bodies[b].rotation * anchor_b,
+            ),
+            Joint::Pin {
+                body,
+                local_anchor,
+                world_anchor,
+                ..
+            } if body < world.bodies.len() => (
+                world.bodies[body].position + world.bodies[body].rotation * local_anchor,
+                world_anchor,
+            ),
+            Joint::Hinge {
+                body,
+                local_anchor,
+                world_anchor,
+                ..
+            } if body < world.bodies.len() => (
+                world.bodies[body].position + world.bodies[body].rotation * local_anchor,
+                world_anchor,
+            ),
             _ => continue,
         };
         let d = p1 - p0;

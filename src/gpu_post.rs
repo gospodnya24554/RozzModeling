@@ -137,7 +137,12 @@ impl PostParams {
         let peak = radiance.x.max(radiance.y).max(radiance.z).max(1e-4);
         let tint = radiance / peak;
         Self {
-            sun_info: [sun_uv[0], sun_uv[1], sun_vis, 2.0_f32.powf(exposure_ev.clamp(-4.0, 4.0))],
+            sun_info: [
+                sun_uv[0],
+                sun_uv[1],
+                sun_vis,
+                2.0_f32.powf(exposure_ev.clamp(-4.0, 4.0)),
+            ],
             sun_tint: [tint.x, tint.y, tint.z, 0.0042],
         }
     }
@@ -182,7 +187,13 @@ fn make_bloom_tex(device: &wgpu::Device, label: &str, w: u32, h: u32) -> wgpu::T
         .create_view(&Default::default())
 }
 
-fn make_step_buf(device: &wgpu::Device, queue: &wgpu::Queue, label: &str, dx: f32, dy: f32) -> wgpu::Buffer {
+fn make_step_buf(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    label: &str,
+    dx: f32,
+    dy: f32,
+) -> wgpu::Buffer {
     let buf = device.create_buffer(&wgpu::BufferDescriptor {
         label: Some(label),
         size: size_of::<BloomStep>() as u64,
@@ -207,10 +218,22 @@ impl BloomTargets {
             a_tmp: make_bloom_tex(device, "bloom tight tmp", aw, ah),
             b_main: make_bloom_tex(device, "bloom wide B", bw, bh),
             b_tmp: make_bloom_tex(device, "bloom wide tmp", bw, bh),
-            step_full: make_step_buf(device, queue, "bloom step full", 1.0 / fw as f32, 1.0 / fh as f32),
+            step_full: make_step_buf(
+                device,
+                queue,
+                "bloom step full",
+                1.0 / fw as f32,
+                1.0 / fh as f32,
+            ),
             step_h_a: make_step_buf(device, queue, "bloom step h a", 1.0 / aw as f32, 0.0),
             step_v_a: make_step_buf(device, queue, "bloom step v a", 0.0, 1.0 / ah as f32),
-            step_down_b: make_step_buf(device, queue, "bloom step down b", 1.0 / aw as f32, 1.0 / ah as f32),
+            step_down_b: make_step_buf(
+                device,
+                queue,
+                "bloom step down b",
+                1.0 / aw as f32,
+                1.0 / ah as f32,
+            ),
             step_h_b: make_step_buf(device, queue, "bloom step h b", 1.0 / bw as f32, 0.0),
             step_v_b: make_step_buf(device, queue, "bloom step v b", 0.0, 1.0 / bh as f32),
         }
