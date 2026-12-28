@@ -79,6 +79,9 @@ fn authored() -> Scene {
             intensity: 2.0,
             ..lamp()
         },
+        point_lights: Vec::new(),
+        glass: Vec::new(),
+        instances: Vec::new(),
         objects: tiles,
     }
 }
