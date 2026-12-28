@@ -71,6 +71,7 @@ struct LipPlan {
 
 /// Precompute the canonical forward-facing vermilion lip patch once so it
 /// tracks every smile, frown, jaw, age, and identity deformation automatically.
+#[cfg(test)]
 pub(crate) fn lip_index_count() -> usize {
     lip_plan().indices.len()
 }
