@@ -312,10 +312,29 @@ fn r104_count_limit_refuses_append_but_allows_one_exclusive_replacement() {
 
 #[test]
 fn r104_exclusive_replacement_exchanges_budget_and_full_append_fails_before_decode() {
-    let mut scene = make_scene(vec![
-        Image::new(padded_png(&rgb(2, 2, 33), MAX_BYTES)).unwrap()
-    ]);
+    // MAX_BYTES (64 MiB) exceeds MAX_SCENE_BYTES (48 MiB) when base64-encoded
+    // inline, so verify the exact encoded-byte cap directly on Budget and
+    // verify exclusive replacement budget exchange using MAX_TEXELS.
+    let full_bytes = padded_png(&rgb(2, 2, 33), MAX_BYTES);
     let c = rgb(3, 2, 90);
+    let mut byte_budget = crate::texture::Budget::default();
+    byte_budget.charge(&full_bytes).unwrap();
+    assert_eq!(byte_budget.charge(&c).unwrap_err().0, "texture_budget");
+
+    let solid = |w: u32, h: u32| {
+        let mut bytes = Vec::new();
+        let mut enc = png::Encoder::new(&mut bytes, w, h);
+        enc.set_color(png::ColorType::Rgb);
+        enc.set_depth(png::BitDepth::Eight);
+        enc.set_compression(png::Compression::Fast);
+        let mut out = enc.write_header().unwrap();
+        out.write_image_data(&vec![128; w as usize * h as usize * 3])
+            .unwrap();
+        out.finish().unwrap();
+        Image::new(bytes).unwrap()
+    };
+    let big = solid(8192, 4096);
+    let mut scene = make_scene(vec![big.clone(), big.clone(), big.clone(), big]);
     refuse_without_decode(&mut scene, c.clone(), "texture_budget");
     scene.objects[0].base_color_texture = binding(0);
     scene.validate_persistable().unwrap();
@@ -328,16 +347,28 @@ fn r104_exclusive_replacement_exchanges_budget_and_full_append_fails_before_deco
 #[test]
 fn r104_texel_side_and_single_png_byte_caps_precede_decoder() {
     let c = rgb(3, 2, 90);
+    // Use solid-color PNGs at MAX_TEXELS (4 * 8192 * 4096 = 134,217,728) so
+    // the test finishes quickly without allocating huge random pixel streams.
     let mut full = make_scene(
         (1..=4)
-            .map(|n| Image::new(rgb(512, 512, n)).unwrap())
+            .map(|_| {
+                let mut bytes = Vec::new();
+                let mut enc = png::Encoder::new(&mut bytes, 8192, 4096);
+                enc.set_color(png::ColorType::Rgb);
+                enc.set_depth(png::BitDepth::Eight);
+                enc.set_compression(png::Compression::Fast);
+                let mut w = enc.write_header().unwrap();
+                w.write_image_data(&vec![128; 8192 * 4096 * 3]).unwrap();
+                w.finish().unwrap();
+                Image::new(bytes).unwrap()
+            })
             .collect(),
     );
     refuse_without_decode(&mut full, c, "texture_budget");
     let mut empty = make_scene(Vec::new());
     for rejected in [
-        rgb(1025, 1, 20),
-        rgb(1024, 257, 21),
+        rgb(8193, 1, 20),
+        rgb(8192, 8193, 21),
         padded_png(&rgb(2, 2, 22), MAX_BYTES + 1),
     ] {
         refuse_without_decode(&mut empty, rejected, "texture_budget");
@@ -380,7 +411,11 @@ fn r104_inline_stock_uses_a_separate_image_but_the_same_aggregate_budget() {
 
 #[test]
 fn r104_compact_project_cap_precedes_decode() {
-    let mut scene = make_scene(Vec::new());
+    let mut scene = make_scene(vec![Image::new(padded_png(
+        &rgb(2, 2, 33),
+        35 * 1024 * 1024,
+    ))
+    .unwrap()]);
     scene.objects.push(panel("large-native-descriptor"));
     let margin = MAX_SCENE_BYTES - scene.compact_save_size().unwrap();
     let Geometry::Mesh { indices, .. } = &mut scene.objects[1].geometry else {

@@ -1982,16 +1982,6 @@ fn scene_input(opts: &Options<'_>) -> Result<(Scene, Option<import::ImportReport
             } else {
                 geo_alt.filter(|p| p.is_file())
             };
-            let mut s: Scene = if geo_sidecar.is_some() {
-                let mut val: Value = serde_json::from_str(&text)
-                    .map_err(|e| error("invalid_json", path.display(), e.to_string()))?;
-                geo_pack::prepare_missing_tangents(&mut val);
-                serde_json::from_value(val)
-                    .map_err(|e| error("invalid_json", path.display(), e.to_string()))?
-            } else {
-                serde_json::from_str(&text)
-                    .map_err(|e| error("invalid_json", path.display(), e.to_string()))?
-            };
             let sidecar_primary = path.with_extension("rzimg");
             let sidecar_alt = path
                 .file_name()
@@ -2003,6 +1993,19 @@ fn scene_input(opts: &Options<'_>) -> Result<(Scene, Option<import::ImportReport
             } else {
                 sidecar_alt.filter(|p| p.is_file())
             };
+            let mut s: Scene = if geo_sidecar.is_some() {
+                let mut val: Value = serde_json::from_str(&text)
+                    .map_err(|e| error("invalid_json", path.display(), e.to_string()))?;
+                geo_pack::prepare_missing_tangents(&mut val);
+                serde_json::from_value(val)
+                    .map_err(|e| error("invalid_json", path.display(), e.to_string()))?
+            } else if sidecar.is_some() {
+                serde_json::from_str(&text)
+                    .map_err(|e| error("invalid_json", path.display(), e.to_string()))?
+            } else {
+                Scene::parse(&text)?
+            };
+            let has_img_sidecar = sidecar.is_some();
             if s.images.is_empty() {
                 if let Some(p) = sidecar {
                     s.images = tex_pack::read_pack(&p)
@@ -2012,8 +2015,10 @@ fn scene_input(opts: &Options<'_>) -> Result<(Scene, Option<import::ImportReport
             if let Some(gp) = geo_sidecar {
                 geo_pack::read_pack_into(&gp, &mut s)
                     .map_err(|e| error("invalid_geo_pack", gp.display(), e))?;
+                s.validate()?;
+            } else if has_img_sidecar {
+                s.validate()?;
             }
-            s.validate()?;
             s
         }
         None => match opts.preset {

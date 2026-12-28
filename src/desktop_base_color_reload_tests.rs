@@ -748,13 +748,34 @@ fn bad_or_over_budget_worker_png_never_changes_document_or_visible_pixels() {
             "input_too_large" => vec![0; MAX_BYTES + 1],
             "texture_budget" => {
                 let mut authored: Value = serde_json::from_slice(&before_file).unwrap();
-                authored["images"]
-                    .as_array_mut()
-                    .unwrap()
-                    .push(json!(STANDARD.encode(padded_png(&fix.a, 720 * 1024))));
+                let solid_rgb = |w: u32, h: u32| {
+                    let mut bytes = Vec::new();
+                    let mut enc = png::Encoder::new(&mut bytes, w, h);
+                    enc.set_color(png::ColorType::Rgb);
+                    enc.set_depth(png::BitDepth::Eight);
+                    enc.set_compression(png::Compression::Fast);
+                    let mut w_out = enc.write_header().unwrap();
+                    w_out
+                        .write_image_data(&vec![100; w as usize * h as usize * 3])
+                        .unwrap();
+                    w_out.finish().unwrap();
+                    STANDARD.encode(&bytes)
+                };
+                // Existing 4 fixture images total 12 texels. Fill the remaining
+                // budget to exact MAX_TEXELS so reloading fix.b (6 vs 4 texels)
+                // overflows texture_budget by 2 texels.
+                let big = solid_rgb(8192, 4096);
+                let almost = solid_rgb(8192, 4095);
+                let rem = solid_rgb(8180, 1);
+                let arr = authored["images"].as_array_mut().unwrap();
+                arr.push(json!(big));
+                arr.push(json!(big));
+                arr.push(json!(big));
+                arr.push(json!(almost));
+                arr.push(json!(rem));
                 before_file = serde_json::to_vec(&authored).unwrap();
                 fs::write(&fix.source, &before_file).unwrap();
-                padded_png(&fix.b, 64 * 1024)
+                fix.b.clone()
             }
             _ => unreachable!(),
         };
@@ -1767,6 +1788,8 @@ fn first_base_color_empty_table_exact_native_cap_checks_before_any_inflate() {
         "material":{"base_color":[0.25,0.5,0.75],"roughness":0.5,"metallic":0.0}
     });
     scene["objects"] = json!([target, filler]);
+    let pad_png = STANDARD.encode(padded_png(&fix.a, 35 * 1024 * 1024));
+    scene["images"] = json!([pad_png]);
     let small = reopen_modified(&fix, &scene);
     let canonical = serde_json::to_string(&small.scene).unwrap();
     let mut independently_painted = small.scene.clone(); // Oracle only.
@@ -1775,7 +1798,7 @@ fn first_base_color_empty_table_exact_native_cap_checks_before_any_inflate() {
         .push(Image::new(fix.b.clone()).unwrap());
     independently_painted.objects[0].base_color_texture = Some(Binding {
         filter: crate::texture::BaseColorFilter::Nearest,
-        image: 0,
+        image: 1,
         alpha_factor: 1.0,
         alpha_cutoff: None,
     });
@@ -1795,7 +1818,8 @@ fn first_base_color_empty_table_exact_native_cap_checks_before_any_inflate() {
     assert_eq!(before.len() + increase, MAX_SCENE_BYTES);
     fs::write(&fix.source, before.as_bytes()).unwrap();
     let mut doc = fix.document(&fix.source);
-    assert!(doc.scene.images.is_empty());
+    assert_eq!(doc.scene.images.len(), 1);
+    assert!(doc.scene.objects[0].base_color_texture.is_none());
     assert_eq!(doc.scene.compact_save_size().unwrap(), before.len());
 
     // A real valid extra ancillary chunk makes the new embedded scene exceed
@@ -1813,7 +1837,8 @@ fn first_base_color_empty_table_exact_native_cap_checks_before_any_inflate() {
     assert!(matches!(refused, Err(why) if why.code == "budget_exceeded" && why.path == "$"));
     assert_eq!(visits, [0; 3]);
     drop(lease);
-    assert!(doc.scene.images.is_empty() && !doc.dirty() && !doc.can_undo());
+    assert_eq!(doc.scene.images.len(), 1);
+    assert!(doc.scene.objects[0].base_color_texture.is_none() && !doc.dirty() && !doc.can_undo());
 
     let (lease, work) = doc.begin_base_color_attach(0).unwrap();
     let image = Image::new(fix.b.clone()).unwrap();
@@ -1822,8 +1847,8 @@ fn first_base_color_empty_table_exact_native_cap_checks_before_any_inflate() {
     assert!(doc
         .finish_base_color_attach(0, lease, ready.unwrap())
         .unwrap());
-    assert_eq!(doc.scene.images.len(), 1);
-    assert!(paint(&doc, 0).same_storage(&doc.scene.images[0]));
+    assert_eq!(doc.scene.images.len(), 2);
+    assert!(paint(&doc, 0).same_storage(&doc.scene.images[1]));
     assert_eq!(doc.scene.compact_save_size().unwrap(), MAX_SCENE_BYTES);
     assert_eq!(
         serde_json::to_vec(&doc.scene).unwrap().len(),

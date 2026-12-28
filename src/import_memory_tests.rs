@@ -111,11 +111,34 @@ fn prefix_payload(scene: &Scene) -> ([usize; 4], usize) {
     )
 }
 
+fn pad_png_image(exact: usize) -> Image {
+    let seed = image(&[182, 91, 47, 21, 148, 88, 52, 137, 178, 229, 192, 106]);
+    let raw = seed.bytes();
+    let ins = raw.len() - 12;
+    let chunk_bytes = exact - raw.len() - 12;
+    let mut out = Vec::with_capacity(exact);
+    out.extend_from_slice(&raw[..ins]);
+    out.extend_from_slice(&(chunk_bytes as u32).to_be_bytes());
+    let crc_at = out.len();
+    out.extend_from_slice(b"tEXtComment\0");
+    out.resize(crc_at + 4 + chunk_bytes, b'x');
+    let crc = crc32fast::hash(&out[crc_at..]);
+    out.extend_from_slice(&crc.to_be_bytes());
+    out.extend_from_slice(&raw[ins..]);
+    Image::new(out).unwrap()
+}
+
+// Fill ~48.32 MiB of the 48 MiB (50,331,648 B) inline JSON budget so a 4.2 MiB
+// plain dense GLB exceeds budget even as MeshCompact (~2.1 MiB) and genuinely
+// exercises the R112 MeshCompactUv fallback (~1.93 MiB).
+const COMPACT_PAD_BYTES: usize = 36_240_000;
+
 #[test]
 fn actual_dense_textured_import_append_does_not_copy_the_live_prefix_payload() {
     let source = asset(&projected_surface(CELLS, Vec3::ZERO));
     let addition = asset(&projected_surface(1, Vec3::new(0.25, 1.75, -0.5)));
     let mut scene = Scene::empty();
+    scene.images.push(pad_png_image(COMPACT_PAD_BYTES));
     let receipt = into_scene(&source, ImportKind::Glb, &mut scene).unwrap();
     assert_eq!(
         (receipt.vertices, receipt.triangles),
@@ -123,7 +146,7 @@ fn actual_dense_textured_import_append_does_not_copy_the_live_prefix_payload() {
     );
     let saved = serde_json::to_string(&scene).unwrap();
     assert!(
-        (1_930_000..2_097_000).contains(&saved.len()),
+        (49_500_000..=crate::scene::MAX_SCENE_BYTES).contains(&saved.len()),
         "{}",
         saved.len()
     );
@@ -141,7 +164,7 @@ fn actual_dense_textured_import_append_does_not_copy_the_live_prefix_payload() {
         (1, 4, 2)
     );
     assert_eq!((live.camera, live.light), (camera, light));
-    assert_eq!(live.images.len(), 4);
+    assert_eq!(live.images.len(), 5);
     assert!(live
         .images
         .iter()
@@ -162,6 +185,7 @@ fn late_compact_refusal_rolls_back_and_reopened_append_keeps_exact_rgb_and_f32_d
 
     let dense = asset(&projected_surface(CELLS, Vec3::ZERO));
     let mut scene = Scene::empty();
+    scene.images.push(pad_png_image(COMPACT_PAD_BYTES));
     into_scene(&dense, ImportKind::Glb, &mut scene).unwrap();
     let before = serde_json::to_string(&scene).unwrap();
     let mut live = Scene::parse(&before).unwrap();

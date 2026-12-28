@@ -301,7 +301,8 @@ fn r106_exclusive_at_tangent_and_image_count_caps_keeps_the_original_array() {
     );
     scene.objects.clear();
     scene.objects.push(indexed_panel("selected", 8192, 0));
-    for i in 0..24 {
+    let other_count = (MAX_TANGENT_VERTICES - 8192) / 1024;
+    for i in 0..other_count {
         scene
             .objects
             .push(indexed_panel(&format!("other-{i}"), 1024, 1));
@@ -375,18 +376,38 @@ fn r106_preview_never_inflates_or_scans_candidate_past_joint_caps() {
             .collect(),
         &stock,
     );
-    stock_cap(
-        vec![Image::new(padded_png(&rgb(2, 2, 31), MAX_BYTES - png.len())).unwrap()],
-        &stock,
+    // MAX_BYTES (64 MiB) exceeds MAX_SCENE_BYTES (48 MiB) when base64-encoded
+    // inline, so check the joint encoded-byte cap directly on Budget.
+    let mut byte_budget = crate::texture::Budget::default();
+    let near_cap = padded_png(&rgb(2, 2, 31), MAX_BYTES - png.len());
+    byte_budget.charge(&near_cap).unwrap();
+    byte_budget.charge(png).unwrap();
+    assert_eq!(
+        byte_budget.charge(&data(129, 0)).unwrap_err().0,
+        "texture_budget"
     );
-    let by_texels = [(512, 512), (512, 512), (512, 512), (384, 512)]
+    let by_texels = [(8192, 4096), (8192, 4096), (8192, 4096), (8192, 4088)]
         .into_iter()
-        .enumerate()
-        .map(|(i, (w, h))| Image::new(rgb(w, h, i as u8)).unwrap())
+        .map(|(w, h)| {
+            let mut bytes = Vec::new();
+            let mut enc = png::Encoder::new(&mut bytes, w, h);
+            enc.set_color(png::ColorType::Rgb);
+            enc.set_depth(png::BitDepth::Eight);
+            enc.set_compression(png::Compression::Fast);
+            let mut writer = enc.write_header().unwrap();
+            writer
+                .write_image_data(&vec![128; w as usize * h as usize * 3])
+                .unwrap();
+            writer.finish().unwrap();
+            Image::new(bytes).unwrap()
+        })
         .collect();
     stock_cap(by_texels, &stock);
 
-    let mut scene = source(vec![Image::new(rgb(2, 1, 21)).unwrap()], 1.375);
+    let mut scene = source(
+        vec![Image::new(padded_png(&rgb(2, 1, 21), 35 * 1024 * 1024)).unwrap()],
+        1.375,
+    );
     scene.objects[0].base_color_texture = binding(0);
     scene.objects.push(panel("large-native-descriptor"));
     let rest = MAX_SCENE_BYTES - scene.compact_save_size().unwrap();

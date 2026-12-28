@@ -33,9 +33,9 @@ fn gpu_strip_readback_plan_is_bounded_and_covers_each_row() {
     for extent in [
         [0, 5],
         [5, 0],
-        [4097, 1],
-        [1, 4097],
-        [4096, 2161],
+        [8193, 1],
+        [1, 8193],
+        [8192, 4321],
         [u32::MAX, u32::MAX],
     ] {
         assert!(Plan::new(extent).is_err());

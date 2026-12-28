@@ -398,21 +398,38 @@ fn stock_top_atlas_counts_against_aggregate_before_any_decode_and_abort_is_atomi
 
     // Check each bound separately with valid individual PNG headers but
     // deliberately invalid generic compressed streams. No decode may win.
-    let header_declares_full_area = png(512, 3, 0, &[(b"sRGB", &[0])], &[b"bad deflate"]);
+    // Individual PNGs declare 8192×4096 (<= MAX_ONE) so 4× equals MAX_TEXELS
+    // exactly; adding the 64×64 stock top overflows at the stock top path.
+    let mut header_declares_full_area = png(4096, 3, 0, &[(b"sRGB", &[0])], &[b"bad deflate"]);
+    header_declares_full_area[16..20].copy_from_slice(&8192u32.to_be_bytes());
+    header_declares_full_area[20..24].copy_from_slice(&4096u32.to_be_bytes());
+    let ihdr_crc = crc32fast::hash(&header_declares_full_area[12..29]);
+    header_declares_full_area[29..33].copy_from_slice(&ihdr_crc.to_be_bytes());
     let mut texel_budget = mapped_value(&rgb_png());
     texel_budget["images"] = json!(vec![STANDARD.encode(header_declares_full_area); 4]);
     let error = parsed(&texel_budget).unwrap_err();
     assert_eq!((error.code, error.path.as_str()), ("texture_budget", PATH));
 
-    let big_payload = vec![0; super::MAX_BYTES / 4 - 128];
-    let four_near_byte_cap = png(64, 3, 0, &[(b"sRGB", &[0])], &[&big_payload]);
     let fixture = rgb_png();
-    assert!(4 * four_near_byte_cap.len() < super::MAX_BYTES);
-    assert!(4 * four_near_byte_cap.len() + fixture.len() > super::MAX_BYTES);
-    let mut byte_budget = mapped_value(&fixture);
-    byte_budget["images"] = json!(vec![STANDARD.encode(four_near_byte_cap); 4]);
-    let error = parsed(&byte_budget).unwrap_err();
-    assert_eq!((error.code, error.path.as_str()), ("texture_budget", PATH));
+    // MAX_BYTES (64 MiB) exceeds MAX_SCENE_BYTES (48 MiB) when base64-encoded
+    // inline, so verify the aggregate encoded-byte cap directly on Budget.
+    let mut byte_budget = crate::texture::Budget::default();
+    let one_quarter = png(
+        64,
+        3,
+        0,
+        &[(b"sRGB", &[0])],
+        &[&vec![0; super::MAX_BYTES / 4 - 128]],
+    );
+    assert!(4 * one_quarter.len() < super::MAX_BYTES);
+    assert!(4 * one_quarter.len() + fixture.len() > super::MAX_BYTES);
+    for _ in 0..4 {
+        byte_budget.charge(&one_quarter).unwrap();
+    }
+    assert_eq!(
+        byte_budget.charge(&fixture).unwrap_err().0,
+        "texture_budget"
+    );
 
     let mut image_limit = scene_value();
     image_limit["images"] = json!(vec![STANDARD.encode(&fixture); super::MAX_IMAGES]);

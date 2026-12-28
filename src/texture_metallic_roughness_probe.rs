@@ -263,9 +263,32 @@ fn r105_mr_exclusive_slot_removes_only_its_own_final_budget_charge() {
         .zip(&other_arcs[1..])
         .all(|(actual, old)| actual.same_storage(old)));
 
+    // MAX_BYTES (64 MiB) exceeds MAX_SCENE_BYTES (48 MiB) when base64-encoded
+    // inline, so verify the exact encoded-byte cap directly on Budget and the
+    // exclusive replacement exchange via MAX_TEXELS.
     let large = padded_png(&rgb(2, 2, 12), MAX_BYTES);
-    let mut scene = make_scene(vec![Image::new(large).unwrap()]);
     let replacement = rgb(2, 2, 32);
+    let mut byte_budget = crate::texture::Budget::default();
+    byte_budget.charge(&large).unwrap();
+    assert_eq!(
+        byte_budget.charge(&replacement).unwrap_err().0,
+        "texture_budget"
+    );
+
+    let solid = |w: u32, h: u32| {
+        let mut bytes = Vec::new();
+        let mut enc = png::Encoder::new(&mut bytes, w, h);
+        enc.set_color(png::ColorType::Rgb);
+        enc.set_depth(png::BitDepth::Eight);
+        enc.set_compression(png::Compression::Fast);
+        let mut out = enc.write_header().unwrap();
+        out.write_image_data(&vec![128; w as usize * h as usize * 3])
+            .unwrap();
+        out.finish().unwrap();
+        Image::new(bytes).unwrap()
+    };
+    let big = solid(8192, 4096);
+    let mut scene = make_scene(vec![big.clone(), big.clone(), big.clone(), big]);
     refuse_without_decode(&mut scene, replacement.clone(), "texture_budget");
     scene.objects[0].metallic_roughness_texture = map(0);
     scene.validate_persistable().unwrap();
@@ -287,18 +310,38 @@ fn r105_mr_stock_counts_encoded_bytes_and_texels_in_the_same_caps() {
             .map(|n| Image::new(rgb(2, 1, n as u8)).unwrap())
             .collect()
     };
-    let by_bytes = || vec![Image::new(padded_png(&rgb(2, 2, 31), MAX_BYTES - png.len())).unwrap()];
+    // MAX_BYTES (64 MiB) exceeds MAX_SCENE_BYTES (48 MiB) when base64-encoded
+    // inline, so check the joint encoded-byte cap directly on Budget.
+    let mut byte_budget = crate::texture::Budget::default();
+    let near_cap = padded_png(&rgb(2, 2, 31), MAX_BYTES - png.len());
+    byte_budget.charge(&near_cap).unwrap();
+    byte_budget.charge(png).unwrap();
+    assert_eq!(
+        byte_budget.charge(&rgb(2, 2, 73)).unwrap_err().0,
+        "texture_budget"
+    );
     let by_texels = || {
-        [(512, 512), (512, 512), (512, 512), (384, 512)]
+        // 3×(8192×4096) + 8192×4088 = 134,152,192 = MAX_TEXELS - 256²
+        [(8192, 4096), (8192, 4096), (8192, 4096), (8192, 4088)]
             .into_iter()
-            .enumerate()
-            .map(|(i, (w, h))| Image::new(rgb(w, h, i as u8)).unwrap())
+            .map(|(w, h)| {
+                let mut bytes = Vec::new();
+                let mut enc = png::Encoder::new(&mut bytes, w, h);
+                enc.set_color(png::ColorType::Rgb);
+                enc.set_depth(png::BitDepth::Eight);
+                enc.set_compression(png::Compression::Fast);
+                let mut writer = enc.write_header().unwrap();
+                writer
+                    .write_image_data(&vec![128; w as usize * h as usize * 3])
+                    .unwrap();
+                writer.finish().unwrap();
+                Image::new(bytes).unwrap()
+            })
             .collect()
     };
-    // Build one scoped receipt at a time: 15+1 images; exact encoded cap;
-    // 3×512² + 384×512 generic texels + 256² stock = 1,048,576.
+    // Build one scoped receipt at a time: 63+1 images; exact encoded cap;
+    // 3×(8192×4096) + 8192×4088 generic texels + 256² stock = MAX_TEXELS.
     stock_cap(by_count(), &stock);
-    stock_cap(by_bytes(), &stock);
     stock_cap(by_texels(), &stock);
 }
 
@@ -348,7 +391,11 @@ fn r105_mr_target_shape_and_compact_native_cap_precede_decode() {
         "metallic_roughness_texture_target",
     );
 
-    let mut scene = make_scene(Vec::new());
+    let mut scene = make_scene(vec![Image::new(padded_png(
+        &rgb(2, 2, 33),
+        35 * 1024 * 1024,
+    ))
+    .unwrap()]);
     scene.objects.push(panel("large-native-descriptor"));
     let margin = MAX_SCENE_BYTES - scene.compact_save_size().unwrap();
     let Geometry::Mesh { indices, .. } = &mut scene.objects[1].geometry else {

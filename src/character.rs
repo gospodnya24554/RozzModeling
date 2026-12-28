@@ -15,7 +15,7 @@ mod identity;
 #[path = "character_pores.rs"]
 mod pores;
 pub(crate) use clothing::clothing_triangles;
-pub(crate) use eyes::eye_triangles;
+pub(crate) use eyes::{eye_triangles, lip_index_count};
 pub(crate) use facial_form::FacialForm;
 pub(crate) use hair::hair_locks_triangles;
 pub(crate) use head_palette::hair_clip_extra_triangles;

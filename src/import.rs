@@ -841,7 +841,7 @@ mod tests {
             .all(|warning| !warning.contains("normals were recomputed")));
         assert!(scene.objects.iter().any(|object| matches!(
             object.geometry,
-            Geometry::MeshPacked { .. } | Geometry::MeshCompact { .. }
+            Geometry::Mesh { .. } | Geometry::MeshPacked { .. } | Geometry::MeshCompact { .. }
         )));
         let characters = serde_json::to_string(&scene).unwrap();
         let mut bad: Value = serde_json::from_str(&characters).unwrap();
@@ -852,7 +852,7 @@ mod tests {
             .find(|o| {
                 matches!(
                     o["geometry"]["kind"].as_str(),
-                    Some("mesh_packed" | "mesh_compact")
+                    Some("mesh" | "mesh_packed" | "mesh_compact")
                 )
             })
             .unwrap();

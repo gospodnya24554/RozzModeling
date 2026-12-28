@@ -603,7 +603,7 @@ mod packed_tangents {
                     assert_eq!(row.to_array().map(f32::to_bits), bits_at(i));
                 }
             }
-            for count in [0, 32_769] {
+            for count in [0, super::super::MAX_TANGENT_VERTICES + 1] {
                 let (invalid, _) = fixture(count);
                 let (result, (calls, peak)) =
                     measure_raw_scratch(|| serde_json::to_writer(std::io::sink(), &invalid));
@@ -696,6 +696,28 @@ mod packed_tangents {
             scene
                 .images
                 .push(super::super::make_test_image(1, 1, 3, &[128, 128, 255]));
+            // Fill most of the 48 MiB inline JSON budget with a valid ancillary
+            // PNG chunk so the remaining gap fits comfortably within MAX_TRIANGLES.
+            let pad_png = |bytes: &[u8], exact: usize| -> Vec<u8> {
+                let ins = bytes.len() - 12;
+                let chunk_bytes = exact - bytes.len() - 12;
+                let mut out = Vec::with_capacity(exact);
+                out.extend_from_slice(&bytes[..ins]);
+                out.extend_from_slice(&(chunk_bytes as u32).to_be_bytes());
+                let crc_at = out.len();
+                out.extend_from_slice(b"tEXtComment\0");
+                out.resize(crc_at + 4 + chunk_bytes, b'x');
+                let crc = crc32fast::hash(&out[crc_at..]);
+                out.extend_from_slice(&crc.to_be_bytes());
+                out.extend_from_slice(&bytes[ins..]);
+                out
+            };
+            let filler_img = super::super::Image::new(pad_png(
+                super::super::make_test_image(1, 1, 3, &[1, 2, 3]).bytes(),
+                35 * 1024 * 1024,
+            ))
+            .unwrap();
+            scene.images.push(filler_img);
             let mut normal = panel("coherent-frames", 195);
             normal.normal_texture = Some(Box::new(super::super::NormalBinding {
                 image: 0,
@@ -854,7 +876,11 @@ fn decode(bytes: &[u8], external: bool) -> Result<Pixels, Fault> {
     base_color_probe::constructed_decoder();
     let mut decoder = png::Decoder::new_with_options(bytes, options);
     decoder.set_limits(png::Limits {
-        bytes: if external { 12 << 20 } else { 2 << 20 },
+        bytes: if external {
+            rozzmodeling_assets::MAX_IMAGE_TEXELS.saturating_mul(4)
+        } else {
+            MAX_ONE.saturating_mul(4)
+        },
     });
     let mut r = decoder.read_info().map_err(|_| INVALID)?;
     let size = s.w * s.h * s.channels;
@@ -1212,8 +1238,8 @@ mod tests {
         // combined limit must report the budget without starting any decoder.
         let image = make_test_image(1, 1, 3, &[1, 2, 3]);
         let mut header = image.bytes()[..33].to_vec();
-        header[16..20].copy_from_slice(&512u32.to_be_bytes());
-        header[20..24].copy_from_slice(&512u32.to_be_bytes());
+        header[16..20].copy_from_slice(&8192u32.to_be_bytes());
+        header[20..24].copy_from_slice(&4096u32.to_be_bytes());
         let forged = Image::new(header).unwrap();
         let mut scene = crate::scene::Scene::demo();
         scene.images = vec![forged.clone(); 5];

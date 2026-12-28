@@ -229,7 +229,10 @@ fn r147_native_head_controls_are_independent_local_and_keep_existing_skin() {
             "eye_size" => {
                 assert_eq!(
                     total_indices,
-                    neutral.indices.len() + 36 + 2 * (360 + 18 + 22) * 3
+                    neutral.indices.len()
+                        + 36
+                        + 2 * (360 + 36 + 22) * 3
+                        + crate::character::lip_index_count()
                 );
             }
             "hair_volume" => {

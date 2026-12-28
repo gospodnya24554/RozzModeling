@@ -1020,10 +1020,24 @@ fn texture_swap_charges_final_scene_budget_before_inflating_and_keeps_generic_im
         }
         bytes
     }
+    let solid_fast = |width: u32, height: u32| {
+        let mut bytes = Vec::new();
+        {
+            let mut encoder = png::Encoder::new(&mut bytes, width, height);
+            encoder.set_color(png::ColorType::Rgb);
+            encoder.set_compression(png::Compression::Fast);
+            let mut writer = encoder.write_header().unwrap();
+            writer
+                .write_image_data(&vec![111; width as usize * height as usize * 3])
+                .unwrap();
+            writer.finish().unwrap();
+        }
+        bytes
+    };
     let old = fixture(false);
     let mut scene = document(Some(old.clone())).scene;
-    scene.images = [512, 512, 512, 480]
-        .map(|height| crate::texture::Image::new(solid(512, height)).unwrap())
+    scene.images = [4096, 4096, 4096, 4094]
+        .map(|height| crate::texture::Image::new(solid_fast(8192, height)).unwrap())
         .into();
     let generic = scene.images.clone();
     let mut doc = Document::new(scene, None).unwrap();
@@ -1243,23 +1257,48 @@ fn background_reload_rejects_aggregate_and_project_size_before_any_decode() {
     let solid = |height| {
         let mut bytes = Vec::new();
         {
-            let mut encoder = png::Encoder::new(&mut bytes, 512, height);
+            let mut encoder = png::Encoder::new(&mut bytes, 8192, height);
             encoder.set_color(png::ColorType::Rgb);
+            encoder.set_compression(png::Compression::Fast);
             let mut out = encoder.write_header().unwrap();
-            out.write_image_data(&vec![111; 512 * height as usize * 3])
+            out.write_image_data(&vec![111; 8192 * height as usize * 3])
                 .unwrap();
             out.finish().unwrap();
         }
         crate::texture::Image::new(bytes).unwrap()
     };
-    images_full.images = [512, 512, 512, 480].map(solid).into();
+    images_full.images = [4096, 4096, 4096, 4094].map(solid).into();
 
-    // Fill most of the real compact save limit with an ordinary valid mesh.
-    // Once its indices have five digits, each appended packed triangle adds
-    // 48 bytes of f32 Base64 and 18 bytes of indices to the serialized scene.
+    // Fill most of the real 48 MiB compact save limit with an ancillary PNG
+    // chunk plus an ordinary valid packed mesh within MAX_TRIANGLES.
     let mut save_full = base;
+    let pad_bytes = {
+        let seed = {
+            let mut bytes = Vec::new();
+            let mut encoder = png::Encoder::new(&mut bytes, 1, 1);
+            encoder.set_color(png::ColorType::Rgb);
+            let mut out = encoder.write_header().unwrap();
+            out.write_image_data(&[111, 111, 111]).unwrap();
+            out.finish().unwrap();
+            bytes
+        };
+        let exact = 35 * 1024 * 1024;
+        let ins = seed.len() - 12;
+        let chunk_bytes = exact - seed.len() - 12;
+        let mut out = Vec::with_capacity(exact);
+        out.extend_from_slice(&seed[..ins]);
+        out.extend_from_slice(&(chunk_bytes as u32).to_be_bytes());
+        let crc_at = out.len();
+        out.extend_from_slice(b"tEXtComment\0");
+        out.resize(crc_at + 4 + chunk_bytes, b'x');
+        let crc = crc32fast::hash(&out[crc_at..]);
+        out.extend_from_slice(&crc.to_be_bytes());
+        out.extend_from_slice(&seed[ins..]);
+        out
+    };
+    save_full.images = vec![crate::texture::Image::new(pad_bytes).unwrap()];
     let triangle = [Vec3::ZERO, Vec3::X, Vec3::Y];
-    const SEED_TRIANGLES: usize = 30_000;
+    const SEED_TRIANGLES: usize = 10_000;
     save_full.objects[1].geometry = Geometry::MeshPacked {
         positions: triangle.repeat(SEED_TRIANGLES),
         indices: (0..3 * SEED_TRIANGLES as u32).collect(),

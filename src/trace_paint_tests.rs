@@ -174,8 +174,13 @@ fn declaration(w: u32, h: u32, n: usize) -> Image {
 
 #[test]
 fn unique_image_caps_are_charged_before_any_decoder() {
-    for (count, edge, size) in [(17, 1, 33), (5, 512, 33), (2, 1, 400_000)] {
-        let images: Vec<_> = (0..count).map(|_| declaration(edge, edge, size)).collect();
+    use crate::texture::{MAX_BYTES, MAX_IMAGES};
+    for (count, w, h, size) in [
+        (MAX_IMAGES + 1, 1, 1, 33),
+        (5, 8192, 4096, 33),
+        (2, 1, 1, MAX_BYTES / 2 + 1),
+    ] {
+        let images: Vec<_> = (0..count).map(|_| declaration(w, h, size)).collect();
         let world = world(
             images
                 .iter()
@@ -304,11 +309,14 @@ fn data_role_uses_raw_channels_in_one_pdf_and_lobe_and_can_share_base_storage() 
 
 #[test]
 fn shared_scene_budget_covers_both_input_roles_before_decode() {
-    let images: Vec<_> = (0..17).map(|_| declaration(1, 1, 33)).collect();
-    let mut meshes: Vec<_> = (0..9)
+    use crate::texture::MAX_IMAGES;
+    let total = MAX_IMAGES + 1;
+    let split = total / 2 + 1;
+    let images: Vec<_> = (0..total).map(|_| declaration(1, 1, 33)).collect();
+    let mut meshes: Vec<_> = (0..split)
         .map(|i| mesh(&[2. * i as f32], 0, Some(images[i].clone())))
         .collect();
-    for (tri, image) in meshes.iter_mut().zip(&images[9..]) {
+    for (tri, image) in meshes.iter_mut().zip(&images[split..]) {
         tri.metallic_roughness = Some(image.clone());
     }
     assert_eq!(
