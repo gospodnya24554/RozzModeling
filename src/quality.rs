@@ -125,7 +125,7 @@ impl Rating {
         Self {
             passed_triangles: passed,
             failed_triangles: total - passed,
-            percent: (total != 0).then(|| 100. * passed as f64 / total as f64),
+            percent: (total != 0).then_some(100. * passed as f64 / total as f64),
         }
     }
 }
