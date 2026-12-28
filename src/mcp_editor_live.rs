@@ -230,12 +230,14 @@ impl Session {
                 empty(packet.params)?;
                 let mut tools = vec![
                     json!({"name":"editor_state","description":"Read the shallow live editor state and active loopback port.",
-                     "inputSchema":{"type":"object","properties":{},"additionalProperties":false}}),
+                     "inputSchema":{"type":"object","properties":{},"additionalProperties":false},
+                     "annotations":{"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}}),
                     json!({"name":"editor_set_roughness","description":"Set one revision-bound material roughness in the open window.",
                      "inputSchema":{"type":"object","additionalProperties":false,"required":["revision","object_id","roughness"],
                        "properties":{"revision":{"type":"string","pattern":"^[1-9][0-9]{0,19}$"},
                                      "object_id":{"type":"string","minLength":1,"maxLength":64},
-                                     "roughness":{"type":"number","minimum":0.04,"maximum":1}}}}),
+                                     "roughness":{"type":"number","minimum":0.04,"maximum":1}}},
+                     "annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}}),
                 ];
                 if !self.legacy_sdk {
                     static SCHEMA: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
@@ -244,7 +246,8 @@ impl Session {
                             .expect("checked packaged live schema")
                     });
                     tools.push(json!({"name":"editor_commands","description":"Apply one revision-bound native transaction; no arbitrary paths. Optional first load and last save use only the authorized checkpoint.",
-                      "inputSchema":schema}));
+                      "inputSchema":schema,
+                      "annotations":{"readOnlyHint":false,"destructiveHint":true,"idempotentHint":false,"openWorldHint":false}}));
                 }
                 Ok(json!({"tools": tools}))
             }
@@ -335,10 +338,19 @@ mod tests {
                     &io.peer(),
                 )
                 .unwrap();
-            assert_eq!(
-                tools["result"]["tools"].as_array().unwrap().len(),
-                if modern { 3 } else { 2 }
-            );
+            let listed = tools["result"]["tools"].as_array().unwrap();
+            assert_eq!(listed.len(), if modern { 3 } else { 2 });
+            for tool in listed {
+                let ann = &tool["annotations"];
+                for key in [
+                    "readOnlyHint",
+                    "destructiveHint",
+                    "idempotentHint",
+                    "openWorldHint",
+                ] {
+                    assert!(ann[key].is_boolean(), "missing boolean {key} on {}", tool["name"]);
+                }
+            }
             if modern {
                 let schema = &tools["result"]["tools"][2]["inputSchema"];
                 assert_eq!(schema["properties"]["commands"]["maxItems"], 32);
