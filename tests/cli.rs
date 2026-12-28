@@ -370,7 +370,7 @@ fn rejects_invalid_flags_and_oversized_inputs_without_writing() {
     }
     assert_eq!(fs::read_dir(&project.0).unwrap().count(), 0);
     let large = project.0.join("large.json");
-    for (flag, limit) in [("--scene", 2 * 1024 * 1024), ("--commands", 256 * 1024)] {
+    for (flag, limit) in [("--scene", 48 * 1024 * 1024), ("--commands", 256 * 1024)] {
         fs::File::create(&large)
             .unwrap()
             .set_len(limit + 1)

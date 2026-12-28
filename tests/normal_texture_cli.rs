@@ -697,9 +697,9 @@ fn caps_corruption_and_occupied_or_aliased_paths_never_publish() {
         "input_file_type",
         None,
     );
-    let wide = png_bytes(1025, 1, png::ColorType::Rgb, &vec![240; 3075]);
+    let wide = png_bytes(8193, 1, png::ColorType::Rgb, &vec![240; 8193 * 3]);
     let mut oversize = map.clone();
-    oversize.resize(768 * 1024 + 1, 0);
+    oversize.resize(64 * 1024 * 1024 + 1, 0);
     for (raw, code) in [
         (&map[..map.len() - 3], "invalid_texture"),
         (wide.as_slice(), "texture_budget"),

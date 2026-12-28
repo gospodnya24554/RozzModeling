@@ -386,7 +386,7 @@ fn bounded_asset_or_staged_native_file_never_replaces_a_prior_project() {
     let valid = triangle_stage();
     project.write("huge.usda", &valid);
     let huge = project.0.join("huge.usda");
-    let too_large = 16 * 1024 * 1024 + 1;
+    let too_large = 64 * 1024 * 1024 + 1;
     fs::OpenOptions::new()
         .write(true)
         .open(&huge)
@@ -498,21 +498,58 @@ fn valid_bounded_geometry_that_cannot_fit_native_save_preserves_the_destination(
     assert_eq!(ok["import"]["vertices"], 6);
     let prior = project.read("keep.json");
 
-    // 66,000 referenced position/normal pairs fit the USDA byte/object/face
-    // budgets. Their packed base64 positions + normals alone are 2,112,000
-    // bytes, beyond the 2 MiB native limit even before fields or indices.
+    // Pad a base scene near the 48 MiB inline JSON cap so appending 22,000
+    // triangles (2.23 MiB) genuinely hits budget_exceeded without exceeding MAX_IMPORT_BYTES.
+    let seed = {
+        let mut bytes = Vec::new();
+        let mut enc = png::Encoder::new(&mut bytes, 1, 1);
+        enc.set_color(png::ColorType::Rgb);
+        enc.set_depth(png::BitDepth::Eight);
+        enc.write_header()
+            .unwrap()
+            .write_image_data(&[1, 2, 3])
+            .unwrap();
+        bytes
+    };
+    let exact = 36_800_000usize;
+    let ins = seed.len() - 12;
+    let chunk_bytes = exact - seed.len() - 12;
+    let mut padded = Vec::with_capacity(exact);
+    padded.extend_from_slice(&seed[..ins]);
+    padded.extend_from_slice(&(chunk_bytes as u32).to_be_bytes());
+    let crc_at = padded.len();
+    padded.extend_from_slice(b"tEXtComment\0");
+    padded.resize(crc_at + 4 + chunk_bytes, b'x');
+    let crc = crc32fast::hash(&padded[crc_at..]);
+    padded.extend_from_slice(&crc.to_be_bytes());
+    padded.extend_from_slice(&seed[ins..]);
+    let mut pad = scene(json!([]));
+    pad["images"] = json!([base64::Engine::encode(
+        &base64::engine::general_purpose::STANDARD,
+        &padded
+    )]);
+    project.write("pad.json", pad.to_string());
+
     let over = dense_triangles(22_000);
-    assert!(over.len() < 16 * 1024 * 1024);
+    assert!(over.len() < 64 * 1024 * 1024);
     project.write("over.usda", &over);
     let refusal = project.run(
-        &["import", "--asset", "over.usda", "--out", "keep.json"],
+        &[
+            "import",
+            "--scene",
+            "pad.json",
+            "--asset",
+            "over.usda",
+            "--out",
+            "keep.json",
+        ],
         false,
     );
     assert_eq!(refusal["error"]["code"], "budget_exceeded", "{refusal}");
     assert_eq!(refusal["error"]["path"], "$");
     assert_eq!(project.read("over.usda"), over.as_bytes());
     assert_eq!(project.read("keep.json"), prior);
-    assert_eq!(fs::read_dir(&project.0).unwrap().count(), 3);
+    assert_eq!(fs::read_dir(&project.0).unwrap().count(), 4);
 }
 
 #[test]

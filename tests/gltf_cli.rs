@@ -329,7 +329,7 @@ fn rejects_base64_length_view_errors_and_unbounded_metadata_atomically() {
         (
             {
                 let mut v = doc.clone();
-                v["buffers"][0]["byteLength"] = json!(16 * 1024 * 1024 + 1);
+                v["buffers"][0]["byteLength"] = json!(64 * 1024 * 1024 + 1);
                 v
             },
             "import_limit",
@@ -358,7 +358,7 @@ fn rejects_base64_length_view_errors_and_unbounded_metadata_atomically() {
         .write(true)
         .open(project.0.join("asset.gltf"))
         .unwrap()
-        .set_len(16 * 1024 * 1024 + 1)
+        .set_len(64 * 1024 * 1024 + 1)
         .unwrap();
     project.reject(&args, "guard.json", "input_too_large");
 }

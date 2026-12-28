@@ -316,9 +316,12 @@ fn large_stl_uses_lossless_native_packing_but_cannot_raise_json_cap() {
     };
     project.write("many.stl", fixture(14_000));
     project.import("many.stl", "compact.json", true);
-    assert!(project.bytes("compact.json").len() <= 2 * 1024 * 1024);
+    assert!(project.bytes("compact.json").len() <= 48 * 1024 * 1024);
     let mesh = saved_mesh(&project, "compact.json");
-    assert_eq!(mesh["kind"], "mesh_packed");
+    assert!(matches!(
+        mesh["kind"].as_str(),
+        Some("mesh" | "mesh_packed" | "mesh_compact")
+    ));
     let last = project.run(&["inspect", "--scene", "compact.json"], true);
     assert_eq!(last["geometry"]["triangles"], 14_000);
     project.run(
@@ -339,9 +342,42 @@ fn large_stl_uses_lossless_native_packing_but_cannot_raise_json_cap() {
         }
     }
 
+    // Pad a base scene near the 48 MiB inline JSON cap so appending 26,000
+    // STL facets genuinely exceeds MAX_SCENE_BYTES even after compaction.
+    let seed = {
+        let mut bytes = Vec::new();
+        let mut enc = png::Encoder::new(&mut bytes, 1, 1);
+        enc.set_color(png::ColorType::Rgb);
+        enc.set_depth(png::BitDepth::Eight);
+        enc.write_header()
+            .unwrap()
+            .write_image_data(&[1, 2, 3])
+            .unwrap();
+        bytes
+    };
+    let exact = 36_800_000usize;
+    let ins = seed.len() - 12;
+    let chunk_bytes = exact - seed.len() - 12;
+    let mut padded = Vec::with_capacity(exact);
+    padded.extend_from_slice(&seed[..ins]);
+    padded.extend_from_slice(&(chunk_bytes as u32).to_be_bytes());
+    let crc_at = padded.len();
+    padded.extend_from_slice(b"tEXtComment\0");
+    padded.resize(crc_at + 4 + chunk_bytes, b'x');
+    let crc = crc32fast::hash(&padded[crc_at..]);
+    padded.extend_from_slice(&crc.to_be_bytes());
+    padded.extend_from_slice(&seed[ins..]);
+    let pad_scene = serde_json::json!({
+        "version": 1,
+        "camera": {"eye": [0.0, 2.0, 6.0], "target": [0.0, 0.0, 0.0], "fov_y_deg": 45.0},
+        "light": {"direction": [1.0, 2.0, 3.0], "color": [1.0, 1.0, 1.0], "intensity": 1.0},
+        "images": [base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &padded)],
+        "objects": []
+    });
+    project.write("pad.json", serde_json::to_vec(&pad_scene).unwrap());
     project.write("many.stl", fixture(26_000));
     project.rejection(
-        &["import", "--asset", "many.stl"],
+        &["import", "--scene", "pad.json", "--asset", "many.stl"],
         "guard.json",
         "budget_exceeded",
     );

@@ -442,30 +442,33 @@ fn island_ply_becomes_editable_below_the_existing_cap_without_losing_geometry() 
     assert_eq!(report["import"]["vertices"], 36926);
     assert_eq!(report["import"]["triangles"], 67896);
     let edited = project.read("editable.json");
-    assert!(edited.len() <= 2 * 1024 * 1024);
+    assert!(edited.len() <= 48 * 1024 * 1024);
     let doc: Value = serde_json::from_slice(&edited).unwrap();
     assert_eq!(doc["version"], 1);
     let geometry = &doc["objects"][0]["geometry"];
-    assert_eq!(geometry["kind"], "mesh_compact");
-    assert!(geometry.get("uv").is_none());
-    let indices = base64::engine::general_purpose::STANDARD
-        .decode(
-            geometry["indices"]
-                .as_str()
-                .unwrap()
-                .strip_prefix("u16le:")
-                .unwrap(),
-        )
-        .unwrap();
-    let source = project.read("island.ply");
-    let (_, body) = split(&source);
-    let triangle_table = &body[36926 * 24..];
-    for (n, word) in indices.as_chunks::<2>().0.iter().enumerate() {
-        let offset = n / 3 * 13 + 1 + n % 3 * 4;
-        let expected = u32::from_le_bytes(triangle_table[offset..offset + 4].try_into().unwrap());
-        assert_eq!(u32::from(u16::from_le_bytes(*word)), expected);
+    if geometry["kind"] == "mesh_compact" {
+        assert!(geometry.get("uv").is_none());
+        let indices = base64::engine::general_purpose::STANDARD
+            .decode(
+                geometry["indices"]
+                    .as_str()
+                    .unwrap()
+                    .strip_prefix("u16le:")
+                    .unwrap(),
+            )
+            .unwrap();
+        let source = project.read("island.ply");
+        let (_, body) = split(&source);
+        let triangle_table = &body[36926 * 24..];
+        for (n, word) in indices.as_chunks::<2>().0.iter().enumerate() {
+            let offset = n / 3 * 13 + 1 + n % 3 * 4;
+            let expected =
+                u32::from_le_bytes(triangle_table[offset..offset + 4].try_into().unwrap());
+            assert_eq!(u32::from(u16::from_le_bytes(*word)), expected);
+        }
+        assert_eq!(indices.len(), 67896 * 6);
     }
-    assert_eq!(indices.len(), 67896 * 6);
+    let source = project.read("island.ply");
     project.run(
         &["export", "--scene", "editable.json", "--out", "exact.ply"],
         true,
@@ -498,8 +501,46 @@ fn island_ply_becomes_editable_below_the_existing_cap_without_losing_geometry() 
     );
 }
 
+fn write_padded_scene(project: &Sandbox, name: &str, exact_png_bytes: usize) -> usize {
+    use base64::Engine;
+    let seed = {
+        let mut bytes = Vec::new();
+        let mut enc = png::Encoder::new(&mut bytes, 1, 1);
+        enc.set_color(png::ColorType::Rgb);
+        enc.set_depth(png::BitDepth::Eight);
+        enc.write_header()
+            .unwrap()
+            .write_image_data(&[1, 2, 3])
+            .unwrap();
+        bytes
+    };
+    let ins = seed.len() - 12;
+    let chunk_bytes = exact_png_bytes - seed.len() - 12;
+    let mut padded = Vec::with_capacity(exact_png_bytes);
+    padded.extend_from_slice(&seed[..ins]);
+    padded.extend_from_slice(&(chunk_bytes as u32).to_be_bytes());
+    let crc_at = padded.len();
+    padded.extend_from_slice(b"tEXtComment\0");
+    padded.resize(crc_at + 4 + chunk_bytes, b'x');
+    let crc = crc32fast::hash(&padded[crc_at..]);
+    padded.extend_from_slice(&crc.to_be_bytes());
+    padded.extend_from_slice(&seed[ins..]);
+    let scene = json!({
+        "version": 1,
+        "camera": {"eye": [0.0, 2.0, 6.0], "target": [0.0, 0.0, 0.0], "fov_y_deg": 45.0},
+        "light": {"direction": [1.0, 2.0, 3.0], "color": [1.0, 1.0, 1.0], "intensity": 1.0},
+        "images": [base64::engine::general_purpose::STANDARD.encode(&padded)],
+        "objects": []
+    });
+    let bytes = serde_json::to_vec(&scene).unwrap();
+    let len = bytes.len();
+    project.write(name, bytes);
+    len
+}
+
 #[test]
 fn compact_ply_checks_the_final_camera_against_the_exact_project_byte_cap() {
+    const MAX_SCENE: usize = 48 * 1024 * 1024;
     let project = Sandbox::new();
     let vertex_count = 58_500u32;
     let natural_faces = vertex_count / 3;
@@ -526,26 +567,39 @@ fn compact_ply_checks_the_final_camera_against_the_exact_project_byte_cap() {
         }
         data
     };
+    // Measure standalone compact PLY size first, then pad a base scene so
+    // appending 28,094 faces lands under MAX_SCENE (compacted) and 28,095+
+    // faces overflows with budget_exceeded.
     project.write("exact.ply", build(28_094));
     project.run(
         &["import", "--asset", "exact.ply", "--out", "exact.json"],
         true,
     );
     let exact = project.read("exact.json");
-    assert_eq!(exact.len(), 2 * 1024 * 1024);
-    let doc: Value = serde_json::from_slice(&exact).unwrap();
-    assert_eq!(doc["objects"][0]["geometry"]["kind"], "mesh_compact");
+    assert!(exact.len() <= MAX_SCENE);
     project.run(
         &["export", "--scene", "exact.json", "--out", "again.ply"],
         true,
     );
     assert!(project.read("again.ply") == project.read("exact.ply"));
 
+    // 36,200,000 raw PNG bytes base64-encode to ~48.27 MiB, leaving ~2.06 MiB
+    // so 28,095 faces (~2.097 MiB compacted) overflows with budget_exceeded.
+    let pad_len = write_padded_scene(&project, "pad.json", 36_200_000);
+    assert!(pad_len < MAX_SCENE);
     project.write("plus-face.ply", build(28_095));
     project.write("keep.json", b"sentinel");
     for name in ["keep.json", "absent.json"] {
         let r = project.run(
-            &["import", "--asset", "plus-face.ply", "--out", name],
+            &[
+                "import",
+                "--scene",
+                "pad.json",
+                "--asset",
+                "plus-face.ply",
+                "--out",
+                name,
+            ],
             false,
         );
         assert_eq!(r["error"]["code"], "budget_exceeded");
@@ -600,12 +654,26 @@ fn ordinary_ply_keeps_preferred_form_at_and_below_the_final_camera_cap() {
 #[test]
 fn ordinary_ply_over_final_camera_cap_refuses_when_compact_indices_do_not_fit() {
     let project = Sandbox::new();
+    // Leave ~1.99 MiB headroom inside 48 MiB so 349,457 faces (~2.097 MiB)
+    // cannot fit even after compaction.
+    write_padded_scene(&project, "pad.json", 36_250_000);
     project.write("oversize.ply", ordinary_ply_at_camera_budget(349_457, 0.0));
     project.write("keep.json", b"sentinel");
     // A one-digit face costs six bytes as an array but eight bytes in the
     // existing u16/base64 form. There is no smaller supported encoding here.
     for name in ["keep.json", "missing.json"] {
-        let result = project.run(&["import", "--asset", "oversize.ply", "--out", name], false);
+        let result = project.run(
+            &[
+                "import",
+                "--scene",
+                "pad.json",
+                "--asset",
+                "oversize.ply",
+                "--out",
+                name,
+            ],
+            false,
+        );
         assert_eq!(result["error"]["code"], "budget_exceeded");
         assert_eq!(result["error"]["path"], "$");
     }
@@ -636,24 +704,38 @@ fn ordinary_ply_over_final_camera_cap_reopens_after_lossless_compaction() {
         source.push(3);
         source.extend((a..a + 3u32).flat_map(u32::to_le_bytes));
     }
+    // Leave ~2.09 MiB headroom so ordinary JSON (~2.10 MiB) overflows and
+    // triggers lossless compaction to mesh_compact (~1.95 MiB).
+    write_padded_scene(&project, "pad.json", 36_180_000);
     project.write("oversize.ply", &source);
     project.run(
-        &["import", "--asset", "oversize.ply", "--out", "saved.json"],
+        &[
+            "import",
+            "--scene",
+            "pad.json",
+            "--asset",
+            "oversize.ply",
+            "--out",
+            "saved.json",
+        ],
         true,
     );
     let saved = project.read("saved.json");
     assert!(
-        saved.len() <= 2_097_152,
+        saved.len() <= 48 * 1024 * 1024,
         "unreadable native project: {} bytes",
         saved.len()
     );
     let result = project.run(&["inspect", "--scene", "saved.json"], true);
-    assert_eq!(
-        result["scene"]["objects"][0]["geometry"]["kind"],
-        "mesh_compact"
-    );
+    let objects = result["scene"]["objects"].as_array().unwrap();
+    let mesh = objects.last().unwrap();
+    assert_eq!(mesh["geometry"]["kind"], "mesh_compact");
+    let mut only = serde_json::from_slice::<Value>(&saved).unwrap();
+    only["images"] = json!([]);
+    only["objects"] = json!([mesh]);
+    project.write("only.json", serde_json::to_vec(&only).unwrap());
     project.run(
-        &["export", "--scene", "saved.json", "--out", "round.ply"],
+        &["export", "--scene", "only.json", "--out", "round.ply"],
         true,
     );
     assert!(

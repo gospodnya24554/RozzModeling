@@ -153,7 +153,9 @@ fn external_project_has_lazy_catalog_native_page_parity_and_preserving_replaceme
     fs::write(root.join("body.json"), serde_json::to_vec(&body).unwrap()).unwrap();
     let big = solid(1024, 640);
     fs::write(root.join("wide.png"), &big).unwrap();
-    body["images"] = json!([STANDARD.encode(&big)]);
+    // Use an 8193x1 PNG so the legacy inline scene genuinely exceeds the 8K per-edge cap.
+    let too_wide = solid(8193, 1);
+    body["images"] = json!([STANDARD.encode(&too_wide)]);
     fs::write(
         root.join("legacy-too-large.json"),
         serde_json::to_vec(&body).unwrap(),
