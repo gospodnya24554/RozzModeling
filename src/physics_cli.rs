@@ -394,7 +394,7 @@ pub(crate) fn run_cli(args: &[String]) -> Result<String, String> {
             normals.push(-nrm[i]);
             uvs.push(uvs[i]);
         }
-        for tri in idx.chunks_exact(3) {
+        for tri in idx.as_chunks::<3>().0 {
             indices.extend_from_slice(&[tri[0] + n_v, tri[2] + n_v, tri[1] + n_v]);
         }
         // Stitch all 4 perimeter hems cleanly so grazing edges never show dark slits!

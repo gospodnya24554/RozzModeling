@@ -196,7 +196,7 @@ fn decode_png_rgba8(bytes: &[u8], label: &str) -> Result<RgbaBuf, String> {
             if src.len() < count * 3 {
                 return Err(format!("truncated {label} RGB buffer"));
             }
-            for px in src[..count * 3].chunks_exact(3) {
+            for px in src[..count * 3].as_chunks::<3>().0 {
                 rgba.extend_from_slice(&[px[0], px[1], px[2], 255]);
             }
         }
@@ -204,7 +204,7 @@ fn decode_png_rgba8(bytes: &[u8], label: &str) -> Result<RgbaBuf, String> {
             if src.len() < count * 2 {
                 return Err(format!("truncated {label} GrayAlpha buffer"));
             }
-            for px in src[..count * 2].chunks_exact(2) {
+            for px in src[..count * 2].as_chunks::<2>().0 {
                 rgba.extend_from_slice(&[px[0], px[0], px[0], px[1]]);
             }
         }
@@ -380,9 +380,9 @@ fn composite_into(
             touched += 1;
 
             let idx = ((y as usize) * (base.w as usize) + (x as usize)) * 4;
-            for ch in 0..3 {
+            for (ch, &ds_ch) in ds.iter().enumerate().take(3) {
                 let b_lin = srgb_to_linear(base.data[idx + ch] as f32 / 255.0);
-                let d_lin = srgb_to_linear((ds[ch] * opts.tint[ch]).clamp(0.0, 1.0));
+                let d_lin = srgb_to_linear((ds_ch * opts.tint[ch]).clamp(0.0, 1.0));
                 let blended = match opts.blend {
                     BlendMode::Normal => d_lin,
                     BlendMode::Multiply => b_lin * d_lin,

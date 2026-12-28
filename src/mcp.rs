@@ -1294,13 +1294,15 @@ impl Service {
 }
 
 fn decal_opts_from_args(args: &Object) -> Checked<crate::decal_overlay::DecalOpts> {
-    let mut opts = crate::decal_overlay::DecalOpts::default();
-    opts.object_id = args
-        .get("object_id")
-        .and_then(Value::as_str)
-        .filter(|s| !s.trim().is_empty() && s.len() <= 64)
-        .ok_or_else(|| bad_arg("object_id", "expected exact object ID (1..=64 bytes)"))?
-        .to_owned();
+    let mut opts = crate::decal_overlay::DecalOpts {
+        object_id: args
+            .get("object_id")
+            .and_then(Value::as_str)
+            .filter(|s| !s.trim().is_empty() && s.len() <= 64)
+            .ok_or_else(|| bad_arg("object_id", "expected exact object ID (1..=64 bytes)"))?
+            .to_owned(),
+        ..Default::default()
+    };
     let num = |key: &str, lo: f64, hi: f64, default: f32| -> Checked<f32> {
         match args.get(key) {
             None => Ok(default),

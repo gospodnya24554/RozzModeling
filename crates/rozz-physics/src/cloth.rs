@@ -110,13 +110,13 @@ impl HairStrand {
                     self.positions[i + 1] -= corr * 0.5;
                 }
             }
-            for i in 1..n {
+            for pos in self.positions.iter_mut().take(n).skip(1) {
                 for col in colliders {
-                    let d = self.positions[i] - col.center;
+                    let d = *pos - col.center;
                     let dist = d.length();
                     if dist < col.radius {
                         let normal = if dist > 1e-6 { d / dist } else { Vec3::Y };
-                        self.positions[i] = col.center + normal * col.radius;
+                        *pos = col.center + normal * col.radius;
                     }
                 }
             }

@@ -70,7 +70,7 @@ pub(super) fn run(opts: &Options<'_>, prepared: Prepared<'_>) -> Result<Value> {
     };
     let gi_cascade_info = if opts.gi_cascade {
         let (report, avg, vram_bytes) = renderer
-            .solve_and_upload_gi(&world, 32, 18)
+            .solve_and_upload_gi(world, 32, 18)
             .map_err(|e| error("gi_cascade", "--gi-cascade", e))?;
         Some(json!({
             "mode": "lumen_lite_3d_gi_and_reflections",

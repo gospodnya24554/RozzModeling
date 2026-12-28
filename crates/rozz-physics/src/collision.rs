@@ -159,6 +159,7 @@ pub fn sphere_box(
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn box_box_manifold(
     ia: usize,
     pa: Vec3,

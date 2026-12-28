@@ -1431,9 +1431,8 @@ impl GpuRenderer {
         let limits = wgpu::Limits {
             max_texture_dimension_2d: adapter_limits
                 .max_texture_dimension_2d
-                .min(MAX_EDGE)
-                .max(4096),
-            max_buffer_size: adapter_limits.max_buffer_size.min(MAX_BUFFER).max(64 << 20),
+                .clamp(4096, MAX_EDGE),
+            max_buffer_size: adapter_limits.max_buffer_size.clamp(64 << 20, MAX_BUFFER),
             ..wgpu::Limits::downlevel_webgl2_defaults()
         };
         let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {

@@ -84,7 +84,7 @@ fn mix_cue(buf: &mut [f32], start_s: f32, cue: &str, gain: f32) {
             }
             "alert" => {
                 let env = (-t * 6.0).exp();
-                let f = if ((t * 10.0) as u32) % 2 == 0 {
+                let f = if ((t * 10.0) as u32).is_multiple_of(2) {
                     660.0
                 } else {
                     494.0

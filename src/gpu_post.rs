@@ -471,6 +471,7 @@ impl PostProcessor {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn run_bloom_pass(
         &self,
         device: &wgpu::Device,

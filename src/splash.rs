@@ -432,6 +432,7 @@ fn add_glow(dst: &mut u32, r: f32, g: f32, b: f32, k: f32) {
     *dst = pack_rgb(dr + r * k, dg + g * k, db + b * k);
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_aa_capsule(
     buf: &mut [u32],
     w: usize,
@@ -513,6 +514,7 @@ fn glyph_5x7(ch: char) -> [u8; 7] {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_tracked_text(
     buf: &mut [u32],
     w: usize,

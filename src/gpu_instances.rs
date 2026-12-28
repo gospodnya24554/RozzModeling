@@ -135,7 +135,7 @@ impl InstPlan {
                         image = Some((w, h, rgba));
                         has_tex = 1.0;
                         if let Some(cut) = bt.alpha_cutoff {
-                            mask_cut = cut as f32 / 255.0;
+                            mask_cut = cut / 255.0;
                         }
                     }
                 }

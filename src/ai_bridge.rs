@@ -222,14 +222,14 @@ fn read_indices_u32(doc: &Value, bin: &[u8], acc_idx: usize) -> Option<Vec<u32>>
         }
         5123 => {
             let s = bin.get(base..base + count * 2)?;
-            for ch in s.chunks_exact(2) {
-                out.push(u16::from_le_bytes([ch[0], ch[1]]) as u32);
+            for ch in s.as_chunks::<2>().0 {
+                out.push(u16::from_le_bytes(*ch) as u32);
             }
         }
         5125 => {
             let s = bin.get(base..base + count * 4)?;
-            for ch in s.chunks_exact(4) {
-                out.push(u32::from_le_bytes([ch[0], ch[1], ch[2], ch[3]]));
+            for ch in s.as_chunks::<4>().0 {
+                out.push(u32::from_le_bytes(*ch));
             }
         }
         _ => return None,
@@ -339,7 +339,7 @@ fn ensure_normal_tangents(
         }
         let mut tan1 = vec![[0.0f64; 3]; n_verts];
         let mut tan2 = vec![[0.0f64; 3]; n_verts];
-        for tri in ix.chunks_exact(3) {
+        for tri in ix.as_chunks::<3>().0 {
             let [a, b, c] = [tri[0] as usize, tri[1] as usize, tri[2] as usize];
             if a >= n_verts || b >= n_verts || c >= n_verts {
                 continue;

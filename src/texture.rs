@@ -254,7 +254,7 @@ impl Image {
             px.bytes.clone()
         } else {
             let mut v = Vec::with_capacity(px.bytes.len() / 3 * 4);
-            for c in px.bytes.chunks_exact(3) {
+            for c in px.bytes.as_chunks::<3>().0 {
                 v.extend_from_slice(&[c[0], c[1], c[2], 255]);
             }
             v

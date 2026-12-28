@@ -197,6 +197,7 @@ impl RealTimeTaa {
     }
 
     /// Resolve current linear HDR frame into ping-pong TAA history and return the blended view.
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn resolve<'a>(
         &'a mut self,
         device: &wgpu::Device,
