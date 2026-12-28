@@ -302,6 +302,7 @@ mod frames {
     }
 }
 
+#[cfg(feature = "desktop")]
 #[path = "external_actor_pose_frozen_tests.rs"]
 mod frozen_r129;
 

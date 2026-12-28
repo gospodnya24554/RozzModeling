@@ -249,6 +249,6 @@ fn run_with(args: &[String], before_link: impl FnOnce() -> Result<()>) -> Result
     .to_string())
 }
 
-#[cfg(all(test, target_os = "linux"))]
+#[cfg(all(test, target_os = "linux", feature = "desktop"))]
 #[path = "terrain_placement/tests.rs"]
 mod tests;

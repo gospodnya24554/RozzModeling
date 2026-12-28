@@ -246,6 +246,6 @@ fn run_with(args: &[String], before_publish: impl FnOnce() -> Result<()>) -> Res
     }).to_string())
 }
 
-#[cfg(all(test, target_os = "linux"))]
+#[cfg(all(test, target_os = "linux", feature = "desktop"))]
 #[path = "indexed_tile_extract_tests.rs"]
 mod tests;
