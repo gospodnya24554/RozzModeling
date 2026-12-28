@@ -145,7 +145,7 @@ class CaptureContracts(unittest.TestCase):
     def test_partial_optional_fifo_pair_is_discarded_not_presented_as_complete(self):
         with tempfile.TemporaryDirectory() as td:
             out=Path(td)/"probe.json"
-            exe=Path(td)/"fake-local-program"
+            exe=Path(td)/("fake-local-program.exe" if os.name=="nt" else "fake-local-program")
             exe.write_bytes(b"synthetic only")
             opt=argparse.Namespace(profile="probe",fifo=True,pairs=2,timeout=1,bindery=bindery(),
                                    out=out,exe=exe,exe_sha256=hashlib.sha256(exe.read_bytes()).hexdigest())
